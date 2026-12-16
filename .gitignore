@@ -1,0 +1,42 @@
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+target/
+*.class
+*.jar
+*.war
+
+# 环境与密钥
+.env
+.env.*
+*.key
+*.pem
+secrets/
+
+# 日志与临时文件
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+
+# IDE / 编辑器
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# 数据与大文件（仅保留目录占位/说明）
+data/raw/
+data/derived/
+*.shp
+*.tif
+*.tiff
+*.las
+*.laz
+*.3dtiles
+*.obj
+
+# OS
+Thumbs.db
