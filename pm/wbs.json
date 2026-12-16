@@ -1,0 +1,2003 @@
+{
+  "meta": {
+    "project": "MatrixSpace",
+    "title": "地上地下二三维一体化地理信息基础支撑平台",
+    "source": "docs/02-全生命周期任务分解(WBS).md",
+    "generated_by": "gen_wbs.py",
+    "total_tasks": 109,
+    "total_weeks": 78
+  },
+  "phases": [
+    {
+      "id": "P0",
+      "name": "立项",
+      "goal": "明确\"为什么做、做不做\",获得授权与预算",
+      "baseline": "4~6 W",
+      "gate": "G0",
+      "start_week": 0,
+      "end_week": 6,
+      "critical": false
+    },
+    {
+      "id": "P1",
+      "name": "需求调研",
+      "goal": "摸清业务与数据现状,冻结需求基线",
+      "baseline": "8~10 W",
+      "gate": "G1",
+      "start_week": 5,
+      "end_week": 14,
+      "critical": false
+    },
+    {
+      "id": "P2",
+      "name": "产品与技术路线",
+      "goal": "确定技术选型、架构与产品演进路线",
+      "baseline": "6~8 W（与 P1 部分并行）",
+      "gate": "G2",
+      "start_week": 8,
+      "end_week": 15,
+      "critical": false
+    },
+    {
+      "id": "P3",
+      "name": "设计",
+      "goal": "概要/详细/数据/接口/UI/安全设计",
+      "baseline": "10~12 W",
+      "gate": "G3",
+      "start_week": 14,
+      "end_week": 25,
+      "critical": false
+    },
+    {
+      "id": "P4",
+      "name": "基础平台开发",
+      "goal": "交付可复用的平台内核（引擎+服务+能力）",
+      "baseline": "20~24 W",
+      "gate": "G4",
+      "start_week": 24,
+      "end_week": 47,
+      "critical": true
+    },
+    {
+      "id": "P5",
+      "name": "应用系统开发",
+      "goal": "基于平台交付 5 类政务应用",
+      "baseline": "16~20 W（与 P4 后半并行）",
+      "gate": "G5",
+      "start_week": 40,
+      "end_week": 59,
+      "critical": true
+    },
+    {
+      "id": "P6",
+      "name": "测试",
+      "goal": "功能/性能/安全/兼容/验收测试",
+      "baseline": "10~12 W（与 P5 尾段并行）",
+      "gate": "G6",
+      "start_week": 52,
+      "end_week": 63,
+      "critical": true
+    },
+    {
+      "id": "P7",
+      "name": "交付上线",
+      "goal": "数据迁移、部署、培训、试运行、验收",
+      "baseline": "8~10 W",
+      "gate": "G7",
+      "start_week": 62,
+      "end_week": 71,
+      "critical": true
+    },
+    {
+      "id": "P8",
+      "name": "运维与迭代",
+      "goal": "稳定运行、监控、版本迭代、能力下沉",
+      "baseline": "持续",
+      "gate": "季度评审",
+      "start_week": 71,
+      "end_week": 78,
+      "critical": false
+    }
+  ],
+  "wp_names": {
+    "4.1": "开发准备",
+    "4.2": "数据引擎",
+    "4.3": "服务引擎",
+    "4.4": "二三维一体化渲染引擎",
+    "4.5": "平台通用能力",
+    "4.6": "能力开放与平台门户",
+    "4.7": "平台集成测试与 Beta 发布",
+    "5.1": "多规合一系统",
+    "5.2": "自然资源一张图系统",
+    "5.3": "城市地下管线系统",
+    "5.4": "城市建筑物管理系统",
+    "5.5": "运管服平台",
+    "5.6": "应用集成与联调"
+  },
+  "gates": [
+    {
+      "id": "G0",
+      "name": "立项门禁",
+      "criteria": [
+        "立项批复已下达",
+        "预算落实",
+        "PM 与核心架构/数据角色到位",
+        "范围边界书面确认"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P0"
+    },
+    {
+      "id": "G1",
+      "name": "需求门禁",
+      "criteria": [
+        "SRS 通过各委办局业务代表签字确认",
+        "需求基线冻结",
+        "追溯矩阵建立",
+        "优先级/MVP 范围书面确认。变更走 CCB（变更控制委员会）"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P1"
+    },
+    {
+      "id": "G2",
+      "name": "技术门禁",
+      "criteria": [
+        "架构与设计通过专家评审",
+        "开源许可证合规无红线",
+        "PoC 验证二三维融合与海量时空数据可行",
+        "平台能力清单明确（哪些做进平台、哪些留给应用）"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P2"
+    },
+    {
+      "id": "G3",
+      "name": "设计门禁",
+      "criteria": [
+        "六类设计文档评审通过并基线化",
+        "数据库与接口设计冻结",
+        "UI 规范与组件库定稿",
+        "安全方案通过安全团队评审"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P3"
+    },
+    {
+      "id": "G4",
+      "name": "平台门禁",
+      "criteria": [
+        "平台 Beta 通过集成与性能基准测试",
+        "能力开放接口冻结（供应用层开发）",
+        "平台文档齐备"
+      ],
+      "note": "G4 是应用系统大规模开发的起点。",
+      "status": "pending",
+      "phase": "P4"
+    },
+    {
+      "id": "G5",
+      "name": "应用门禁",
+      "criteria": [
+        "5 类应用功能开发完成",
+        "与平台能力（地图服务、空间分析、认证权限、工作流）集成联调通过",
+        "统一门户可用"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P5"
+    },
+    {
+      "id": "G6",
+      "name": "测试门禁",
+      "criteria": [
+        "用例执行率 100%、致命/严重缺陷清零",
+        "性能达标",
+        "等保三级测评通过（或备案完成）",
+        "信创兼容通过",
+        "UAT 通过并签署放行"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P6"
+    },
+    {
+      "id": "G7",
+      "name": "验收门禁",
+      "criteria": [
+        "竣工验收通过",
+        "全套交付物（源码、文档、数据、部署包、授权）移交",
+        "试运行稳定",
+        "正式上线切换完成"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P7"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "立项批复",
+      "criteria": "批复下达、预算落实、团队到位",
+      "time": "T+1M"
+    },
+    {
+      "id": "M1",
+      "name": "需求基线冻结",
+      "criteria": "SRS 签字确认、MVP 范围明确",
+      "time": "T+3M"
+    },
+    {
+      "id": "M2",
+      "name": "技术路线定稿",
+      "criteria": "架构/选型/许可证评审通过、PoC 验证",
+      "time": "T+4M"
+    },
+    {
+      "id": "M3",
+      "name": "设计冻结",
+      "criteria": "六类设计文档评审通过并基线化",
+      "time": "T+6M"
+    },
+    {
+      "id": "M4",
+      "name": "平台 Beta",
+      "criteria": "平台内核可用、能力清单冻结",
+      "time": "T+9M"
+    },
+    {
+      "id": "M5",
+      "name": "应用开发完成",
+      "criteria": "5 类应用功能完成、联调通过",
+      "time": "T+13M"
+    },
+    {
+      "id": "M6",
+      "name": "测试放行",
+      "criteria": "功能/性能/安全/等保/兼容/ UAT 通过",
+      "time": "T+15M"
+    },
+    {
+      "id": "M7",
+      "name": "竣工验收上线",
+      "criteria": "数据迁移、部署、培训、验收完成",
+      "time": "T+17M"
+    },
+    {
+      "id": "M8",
+      "name": "稳定运维",
+      "criteria": "试运行稳定、进入持续迭代",
+      "time": "T+18M"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "0.1.1",
+      "phase": "P0",
+      "wp": "0.1",
+      "wp_name": "背景与可研",
+      "name": "项目背景与痛点梳理",
+      "deliverable": "现状问题清单、建设必要性说明",
+      "role": "PM/PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [],
+      "deps_raw": "—",
+      "status": "done"
+    },
+    {
+      "id": "0.1.2",
+      "phase": "P0",
+      "wp": "0.1",
+      "wp_name": "背景与可研",
+      "name": "可行性研究（技术/经济/法律/运行）",
+      "deliverable": "可行性研究报告",
+      "role": "PM/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "0.1.1"
+      ],
+      "deps_raw": "0.1.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.1.3",
+      "phase": "P0",
+      "wp": "0.1",
+      "wp_name": "背景与可研",
+      "name": "建设范围与边界定义",
+      "deliverable": "项目范围说明书（含\"不做什么\"）",
+      "role": "PM/PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.1.1"
+      ],
+      "deps_raw": "0.1.1",
+      "status": "done"
+    },
+    {
+      "id": "0.2.1",
+      "phase": "P0",
+      "wp": "0.2",
+      "wp_name": "预算与立项",
+      "name": "投资估算与资金来源",
+      "deliverable": "预算书、分年度资金计划",
+      "role": "PM",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "0.1.2"
+      ],
+      "deps_raw": "0.1.2",
+      "status": "doing"
+    },
+    {
+      "id": "0.2.2",
+      "phase": "P0",
+      "wp": "0.2",
+      "wp_name": "预算与立项",
+      "name": "立项申报材料编制",
+      "deliverable": "立项申请书、项目建议书",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.2.1"
+      ],
+      "deps_raw": "0.2.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.2.3",
+      "phase": "P0",
+      "wp": "0.2",
+      "wp_name": "预算与立项",
+      "name": "立项评审与批复",
+      "deliverable": "立项批复文件",
+      "role": "PM",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "0.2.2"
+      ],
+      "deps_raw": "0.2.2",
+      "status": "doing"
+    },
+    {
+      "id": "0.3.1",
+      "phase": "P0",
+      "wp": "0.3",
+      "wp_name": "团队与章程",
+      "name": "组建核心团队与 RACI",
+      "deliverable": "组织架构、RACI 责任矩阵",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.2.3"
+      ],
+      "deps_raw": "0.2.3",
+      "status": "doing"
+    },
+    {
+      "id": "0.3.2",
+      "phase": "P0",
+      "wp": "0.3",
+      "wp_name": "团队与章程",
+      "name": "制定项目章程与沟通机制",
+      "deliverable": "项目章程、沟通/例会制度",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.3.1"
+      ],
+      "deps_raw": "0.3.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.3.3",
+      "phase": "P0",
+      "wp": "0.3",
+      "wp_name": "团队与章程",
+      "name": "初步风险登记册",
+      "deliverable": "风险登记册 v1",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.3.1"
+      ],
+      "deps_raw": "0.3.1",
+      "status": "doing"
+    },
+    {
+      "id": "1.1.1",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "制定调研计划与提纲",
+      "deliverable": "调研计划、访谈提纲、问卷",
+      "role": "PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "G0"
+      ],
+      "deps_raw": "G0",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.2",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "多规合一业务需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.3",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "自然资源一张图需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.4",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "地下管线系统需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.5",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "建筑物管理系统需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.6",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "运管服平台需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.2.1",
+      "phase": "P1",
+      "wp": "1.2",
+      "wp_name": "数据现状普查",
+      "name": "数据现状普查（横纵盘点）",
+      "deliverable": "数据资源目录、数据底账",
+      "role": "DA/DE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.2.2",
+      "phase": "P1",
+      "wp": "1.2",
+      "wp_name": "数据现状普查",
+      "name": "数据标准与坐标系统梳理",
+      "deliverable": "坐标系/高程基准清单、数据标准现状",
+      "role": "DA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.2.1"
+      ],
+      "deps_raw": "1.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.2.3",
+      "phase": "P1",
+      "wp": "1.2",
+      "wp_name": "数据现状普查",
+      "name": "存量系统接口与集成调研",
+      "deliverable": "现有系统清单、接口清单",
+      "role": "SA/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "1.1.x",
+      "status": "todo"
+    },
+    {
+      "id": "1.3.1",
+      "phase": "P1",
+      "wp": "1.3",
+      "wp_name": "需求规格",
+      "name": "WRITE 需求规格说明书（SRS）",
+      "deliverable": "SRS（功能+非功能+接口）",
+      "role": "PO",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "1.1.x/1.2.x",
+      "status": "todo"
+    },
+    {
+      "id": "1.3.2",
+      "phase": "P1",
+      "wp": "1.3",
+      "wp_name": "需求规格",
+      "name": "需求追溯矩阵",
+      "deliverable": "需求-来源-用例-测试用例追溯表",
+      "role": "PO/QA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "1.3.1"
+      ],
+      "deps_raw": "1.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.3.3",
+      "phase": "P1",
+      "wp": "1.3",
+      "wp_name": "需求规格",
+      "name": "需求优先级与 MVP 划分",
+      "deliverable": "MoSCoW 优先级清单、MVP 范围",
+      "role": "PO/PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "1.3.1"
+      ],
+      "deps_raw": "1.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.4.1",
+      "phase": "P1",
+      "wp": "1.4",
+      "wp_name": "评审与基线",
+      "name": "需求评审与基线冻结",
+      "deliverable": "评审纪要、需求基线 v1.0",
+      "role": "全体/BR",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [],
+      "deps_raw": "1.3.x",
+      "status": "todo"
+    },
+    {
+      "id": "2.1.1",
+      "phase": "P2",
+      "wp": "2.1",
+      "wp_name": "技术调研与 PoC",
+      "name": "开源组件调研与许可证评估",
+      "deliverable": "开源选型报告、许可证合规清单",
+      "role": "SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "0.1.2"
+      ],
+      "deps_raw": "0.1.2",
+      "status": "todo"
+    },
+    {
+      "id": "2.1.2",
+      "phase": "P2",
+      "wp": "2.1",
+      "wp_name": "技术调研与 PoC",
+      "name": "二三维一体化技术路线验证（PoC）",
+      "deliverable": "Cesium+MapLibre 融合 PoC",
+      "role": "SA/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "2.1.1"
+      ],
+      "deps_raw": "2.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "2.1.3",
+      "phase": "P2",
+      "wp": "2.1",
+      "wp_name": "技术调研与 PoC",
+      "name": "时空数据存储方案验证（PoC）",
+      "deliverable": "PostGIS+3D Tiles 存储 PoC",
+      "role": "DA/DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "2.1.1"
+      ],
+      "deps_raw": "2.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "2.2.1",
+      "phase": "P2",
+      "wp": "2.2",
+      "wp_name": "总体架构",
+      "name": "总体架构设计",
+      "deliverable": "总体架构图、分层架构说明",
+      "role": "SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "2.1.2",
+        "2.1.3"
+      ],
+      "deps_raw": "2.1.2/2.1.3",
+      "status": "todo"
+    },
+    {
+      "id": "2.2.2",
+      "phase": "P2",
+      "wp": "2.2",
+      "wp_name": "总体架构",
+      "name": "平台能力清单与边界定义",
+      "deliverable": "平台能力目录（能力下沉清单）",
+      "role": "SA/PO",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "2.2.1"
+      ],
+      "deps_raw": "2.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "2.2.3",
+      "phase": "P2",
+      "wp": "2.2",
+      "wp_name": "总体架构",
+      "name": "应用系统共建/复用策略",
+      "deliverable": "平台-应用职责边界说明",
+      "role": "SA/PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "2.2.2"
+      ],
+      "deps_raw": "2.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "2.3.1",
+      "phase": "P2",
+      "wp": "2.3",
+      "wp_name": "产品路线",
+      "name": "产品路线图（Roadmap）",
+      "deliverable": "分阶段产品演进路线图",
+      "role": "PO/PM",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.3.3"
+      ],
+      "deps_raw": "1.3.3/2.2.x",
+      "status": "todo"
+    },
+    {
+      "id": "2.3.2",
+      "phase": "P2",
+      "wp": "2.3",
+      "wp_name": "产品路线",
+      "name": "版本节奏与发布策略",
+      "deliverable": "版本计划、语义化版本规范",
+      "role": "PM/SA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "2.3.1"
+      ],
+      "deps_raw": "2.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "2.4.1",
+      "phase": "P2",
+      "wp": "2.4",
+      "wp_name": "路线评审",
+      "name": "架构与技术路线评审",
+      "deliverable": "评审纪要、技术路线定稿",
+      "role": "专家委员会",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [],
+      "deps_raw": "2.2.x/2.3.x",
+      "status": "todo"
+    },
+    {
+      "id": "3.1.1",
+      "phase": "P3",
+      "wp": "3.1",
+      "wp_name": "软件设计",
+      "name": "概要设计（系统/模块/部署架构）",
+      "deliverable": "概要设计说明书",
+      "role": "SA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G2"
+      ],
+      "deps_raw": "G2",
+      "status": "todo"
+    },
+    {
+      "id": "3.1.2",
+      "phase": "P3",
+      "wp": "3.1",
+      "wp_name": "软件设计",
+      "name": "详细设计（核心模块）",
+      "deliverable": "详细设计说明书（含类/时序图）",
+      "role": "SA/BE/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "3.1.1"
+      ],
+      "deps_raw": "3.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.2.1",
+      "phase": "P3",
+      "wp": "3.2",
+      "wp_name": "数据设计",
+      "name": "数据库设计（矢量/栅格/模型/时空）",
+      "deliverable": "数据库设计说明书、ER 图、字典",
+      "role": "DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "1.2.2",
+        "2.2.1"
+      ],
+      "deps_raw": "1.2.2/2.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.2.2",
+      "phase": "P3",
+      "wp": "3.2",
+      "wp_name": "数据设计",
+      "name": "数据模型与切片方案设计",
+      "deliverable": "3D Tiles/瓦片/LOD 方案",
+      "role": "DA/DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.2.1"
+      ],
+      "deps_raw": "3.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.2.3",
+      "phase": "P3",
+      "wp": "3.2",
+      "wp_name": "数据设计",
+      "name": "数据治理与 ETL 设计",
+      "deliverable": "数据清洗/转换/入库流程设计",
+      "role": "DE/DA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.2.1"
+      ],
+      "deps_raw": "3.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.3.1",
+      "phase": "P3",
+      "wp": "3.3",
+      "wp_name": "接口设计",
+      "name": "接口与集成设计（OGC+业务 API）",
+      "deliverable": "接口规范、API 文档（OpenAPI）",
+      "role": "SA/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.1.2"
+      ],
+      "deps_raw": "3.1.2",
+      "status": "todo"
+    },
+    {
+      "id": "3.3.2",
+      "phase": "P3",
+      "wp": "3.3",
+      "wp_name": "接口设计",
+      "name": "平台能力开放规范（SDK/API 契约）",
+      "deliverable": "开发者接口规范、SDK 设计",
+      "role": "SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "2.2.2",
+        "3.3.1"
+      ],
+      "deps_raw": "2.2.2/3.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.4.1",
+      "phase": "P3",
+      "wp": "3.4",
+      "wp_name": "UI/UX",
+      "name": "UI/UX 设计（5 应用+平台门户）",
+      "deliverable": "原型、视觉规范、组件库",
+      "role": "UI",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "1.3.1"
+      ],
+      "deps_raw": "1.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.5.1",
+      "phase": "P3",
+      "wp": "3.5",
+      "wp_name": "安全设计",
+      "name": "安全方案设计（等保/国密/权限）",
+      "deliverable": "安全设计方案、权限模型",
+      "role": "SEC/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.1.1"
+      ],
+      "deps_raw": "3.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.6.1",
+      "phase": "P3",
+      "wp": "3.6",
+      "wp_name": "部署方案",
+      "name": "部署与信创适配方案设计",
+      "deliverable": "部署架构、信创适配清单",
+      "role": "OP/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.1.1"
+      ],
+      "deps_raw": "3.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.7.1",
+      "phase": "P3",
+      "wp": "3.7",
+      "wp_name": "设计评审",
+      "name": "设计评审",
+      "deliverable": "评审纪要、设计基线 v1.0",
+      "role": "全体",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [],
+      "deps_raw": "3.1~3.6",
+      "status": "todo"
+    },
+    {
+      "id": "4.1.1",
+      "phase": "P4",
+      "wp": "4.1",
+      "wp_name": "开发准备",
+      "name": "代码仓库与分支策略初始化",
+      "deliverable": "仓库、分支保护、CODEOWNERS",
+      "role": "SA/OP",
+      "duration_w": 0.5,
+      "duration_raw": "0.5 W",
+      "deps": [
+        "G3"
+      ],
+      "deps_raw": "G3",
+      "status": "todo"
+    },
+    {
+      "id": "4.1.2",
+      "phase": "P4",
+      "wp": "4.1",
+      "wp_name": "开发准备",
+      "name": "研发环境与 DevOps 流水线",
+      "deliverable": "CI/CD、制品库、环境（dev/sit/uat）",
+      "role": "OP",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.1.1"
+      ],
+      "deps_raw": "4.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.1.3",
+      "phase": "P4",
+      "wp": "4.1",
+      "wp_name": "开发准备",
+      "name": "编码规范、脚手架与组件库初始化",
+      "deliverable": "规范文档、工程脚手架",
+      "role": "SA/FE/BE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.1.1"
+      ],
+      "deps_raw": "4.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.1",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "多源数据接入（矢量/影像/DEM/点云/BIM/管线）",
+      "deliverable": "数据接入模块",
+      "role": "DE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [],
+      "deps_raw": "4.1.x",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.2",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "坐标转换与统一（CGCS2000/地方坐标）",
+      "deliverable": "坐标转换服务",
+      "role": "DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.2.1"
+      ],
+      "deps_raw": "4.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.3",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "数据清洗/质检/入库流水线",
+      "deliverable": "ETL 与质检模块",
+      "role": "DE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.2.1"
+      ],
+      "deps_raw": "4.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.4",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "时空数据存储与索引（PostGIS/对象存储）",
+      "deliverable": "存储服务、索引策略",
+      "role": "DE/DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "3.2.1"
+      ],
+      "deps_raw": "3.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.5",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "3D Tiles/瓦片自动化切片管线",
+      "deliverable": "切片服务、LOD 调度",
+      "role": "DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.2.2"
+      ],
+      "deps_raw": "3.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.3.1",
+      "phase": "P4",
+      "wp": "4.3",
+      "wp_name": "服务引擎",
+      "name": "OGC 服务发布（WMS/WMTS/WFS/WCS/3D Tiles）",
+      "deliverable": "地图服务引擎",
+      "role": "BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.2.4"
+      ],
+      "deps_raw": "4.2.4",
+      "status": "todo"
+    },
+    {
+      "id": "4.3.2",
+      "phase": "P4",
+      "wp": "4.3",
+      "wp_name": "服务引擎",
+      "name": "空间分析服务（叠加/缓冲/路径/可视域/开挖分析）",
+      "deliverable": "空间分析引擎",
+      "role": "BE/DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.2.4"
+      ],
+      "deps_raw": "4.2.4",
+      "status": "todo"
+    },
+    {
+      "id": "4.3.3",
+      "phase": "P4",
+      "wp": "4.3",
+      "wp_name": "服务引擎",
+      "name": "时空查询与统计服务",
+      "deliverable": "时空数据服务",
+      "role": "BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.2.4"
+      ],
+      "deps_raw": "4.2.4",
+      "status": "todo"
+    },
+    {
+      "id": "4.3.4",
+      "phase": "P4",
+      "wp": "4.3",
+      "wp_name": "服务引擎",
+      "name": "服务网关、缓存与性能调优",
+      "deliverable": "网关配置、缓存策略",
+      "role": "BE/OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.3.1"
+      ],
+      "deps_raw": "4.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.1",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "三维地球底座（CesiumJS）封装",
+      "deliverable": "三维引擎组件",
+      "role": "FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.1.3"
+      ],
+      "deps_raw": "4.1.3",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.2",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "二维地图引擎（MapLibre GL）封装",
+      "deliverable": "二维引擎组件",
+      "role": "FE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.1.3"
+      ],
+      "deps_raw": "4.1.3",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.3",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "二三维联动与场景切换",
+      "deliverable": "联动控制模块",
+      "role": "FE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.4.1",
+        "4.4.2"
+      ],
+      "deps_raw": "4.4.1/4.4.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.4",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "地下管线/建筑物三维可视化（BIM+GIS 融合）",
+      "deliverable": "专题渲染模块",
+      "role": "FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "3.2.2",
+        "4.4.1"
+      ],
+      "deps_raw": "4.4.1/3.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.5",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "通用地图组件库（图层/标绘/量测/剖分）",
+      "deliverable": "组件库、示例",
+      "role": "FE/UI",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.4.3"
+      ],
+      "deps_raw": "4.4.3",
+      "status": "todo"
+    },
+    {
+      "id": "4.5.1",
+      "phase": "P4",
+      "wp": "4.5",
+      "wp_name": "平台通用能力",
+      "name": "统一认证与单点登录（SSO/OAuth2/国密）",
+      "deliverable": "认证中心",
+      "role": "BE/SEC",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "4.1.x",
+      "status": "todo"
+    },
+    {
+      "id": "4.5.2",
+      "phase": "P4",
+      "wp": "4.5",
+      "wp_name": "平台通用能力",
+      "name": "统一权限/组织/角色管理（RBAC+数据权限）",
+      "deliverable": "权限中心",
+      "role": "BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.5.1"
+      ],
+      "deps_raw": "4.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.5.3",
+      "phase": "P4",
+      "wp": "4.5",
+      "wp_name": "平台通用能力",
+      "name": "工作流与消息引擎",
+      "deliverable": "流程/消息服务",
+      "role": "BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "4.1.x",
+      "status": "todo"
+    },
+    {
+      "id": "4.5.4",
+      "phase": "P4",
+      "wp": "4.5",
+      "wp_name": "平台通用能力",
+      "name": "统一日志、监控与审计",
+      "deliverable": "运维监控模块",
+      "role": "OP/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.1.2"
+      ],
+      "deps_raw": "4.1.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.6.1",
+      "phase": "P4",
+      "wp": "4.6",
+      "wp_name": "能力开放与平台门户",
+      "name": "开放 API 网关与 SDK（JS/Java）",
+      "deliverable": "API 网关、SDK 包",
+      "role": "BE/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.5.2"
+      ],
+      "deps_raw": "4.3.x/4.5.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.6.2",
+      "phase": "P4",
+      "wp": "4.6",
+      "wp_name": "能力开放与平台门户",
+      "name": "开发者门户与文档",
+      "deliverable": "门户站点、API 文档",
+      "role": "PO/FE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.6.1"
+      ],
+      "deps_raw": "4.6.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.6.3",
+      "phase": "P4",
+      "wp": "4.6",
+      "wp_name": "能力开放与平台门户",
+      "name": "平台管理控制台",
+      "deliverable": "控制台",
+      "role": "FE/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "4.5.x",
+      "status": "todo"
+    },
+    {
+      "id": "4.7.1",
+      "phase": "P4",
+      "wp": "4.7",
+      "wp_name": "平台集成测试与 Beta 发布",
+      "name": "平台集成测试",
+      "deliverable": "集成测试报告",
+      "role": "QA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "4.2~4.6",
+      "status": "todo"
+    },
+    {
+      "id": "4.7.2",
+      "phase": "P4",
+      "wp": "4.7",
+      "wp_name": "平台集成测试与 Beta 发布",
+      "name": "平台性能基准测试（并发/加载/渲染）",
+      "deliverable": "性能基线报告",
+      "role": "QA/OP",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.7.1"
+      ],
+      "deps_raw": "4.7.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.7.3",
+      "phase": "P4",
+      "wp": "4.7",
+      "wp_name": "平台集成测试与 Beta 发布",
+      "name": "平台 Beta 发布与能力清单冻结",
+      "deliverable": "Beta 版本、能力基线清单",
+      "role": "PM/SA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.7.1"
+      ],
+      "deps_raw": "4.7.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.1.1",
+      "phase": "P5",
+      "wp": "5.1",
+      "wp_name": "多规合一系统",
+      "name": "规划数据整合与\"多规\"差异分析模型",
+      "deliverable": "数据模型、差异分析模块",
+      "role": "DE/BE",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "3.3.2",
+        "G4"
+      ],
+      "deps_raw": "G4/3.3.2",
+      "status": "todo"
+    },
+    {
+      "id": "5.1.2",
+      "phase": "P5",
+      "wp": "5.1",
+      "wp_name": "多规合一系统",
+      "name": "规划\"一张底图\"与叠加比对",
+      "deliverable": "比对功能",
+      "role": "FE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.1.1"
+      ],
+      "deps_raw": "5.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.1.3",
+      "phase": "P5",
+      "wp": "5.1",
+      "wp_name": "多规合一系统",
+      "name": "规划辅助编制与合规检测",
+      "deliverable": "编制/检测模块",
+      "role": "BE/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.1.1"
+      ],
+      "deps_raw": "5.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.2.1",
+      "phase": "P5",
+      "wp": "5.2",
+      "wp_name": "自然资源一张图系统",
+      "name": "自然资源专题数据图层体系",
+      "deliverable": "图层目录、专题图层",
+      "role": "DE/DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G4"
+      ],
+      "deps_raw": "G4",
+      "status": "todo"
+    },
+    {
+      "id": "5.2.2",
+      "phase": "P5",
+      "wp": "5.2",
+      "wp_name": "自然资源一张图系统",
+      "name": "二三维一张图浏览与查询统计",
+      "deliverable": "浏览/查询模块",
+      "role": "FE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.2.1"
+      ],
+      "deps_raw": "5.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.2.3",
+      "phase": "P5",
+      "wp": "5.2",
+      "wp_name": "自然资源一张图系统",
+      "name": "自然资源监测与态势分析",
+      "deliverable": "监测分析模块",
+      "role": "BE/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.2.1"
+      ],
+      "deps_raw": "5.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.3.1",
+      "phase": "P5",
+      "wp": "5.3",
+      "wp_name": "城市地下管线系统",
+      "name": "管线数据建模与三维管线入库",
+      "deliverable": "管线模型、入库管线库",
+      "role": "DE/DA",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "3.2.2",
+        "G4"
+      ],
+      "deps_raw": "G4/3.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "5.3.2",
+      "phase": "P5",
+      "wp": "5.3",
+      "wp_name": "城市地下管线系统",
+      "name": "三维管线浏览、剖分与开挖分析",
+      "deliverable": "管线可视化与分析模块",
+      "role": "FE/BE",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "4.4.4",
+        "5.3.1"
+      ],
+      "deps_raw": "5.3.1/4.4.4",
+      "status": "todo"
+    },
+    {
+      "id": "5.3.3",
+      "phase": "P5",
+      "wp": "5.3",
+      "wp_name": "城市地下管线系统",
+      "name": "管线隐患排查与事故模拟",
+      "deliverable": "隐患/模拟模块",
+      "role": "BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.3.1"
+      ],
+      "deps_raw": "5.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.4.1",
+      "phase": "P5",
+      "wp": "5.4",
+      "wp_name": "城市建筑物管理系统",
+      "name": "建筑物三维模型（倾斜/BIM）接入与管理",
+      "deliverable": "建筑模型库、管理模块",
+      "role": "DE/BE",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "4.4.4",
+        "G4"
+      ],
+      "deps_raw": "G4/4.4.4",
+      "status": "todo"
+    },
+    {
+      "id": "5.4.2",
+      "phase": "P5",
+      "wp": "5.4",
+      "wp_name": "城市建筑物管理系统",
+      "name": "建筑物属性管理与查询统计",
+      "deliverable": "属性管理模块",
+      "role": "FE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.4.1"
+      ],
+      "deps_raw": "5.4.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.4.3",
+      "phase": "P5",
+      "wp": "5.4",
+      "wp_name": "城市建筑物管理系统",
+      "name": "建筑物变化监测与实景应用",
+      "deliverable": "变化监测模块",
+      "role": "BE/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.4.1"
+      ],
+      "deps_raw": "5.4.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.5.1",
+      "phase": "P5",
+      "wp": "5.5",
+      "wp_name": "运管服平台",
+      "name": "城市运行态势\"一屏统览\"",
+      "deliverable": "大屏/驾驶舱",
+      "role": "FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G4"
+      ],
+      "deps_raw": "G4",
+      "status": "todo"
+    },
+    {
+      "id": "5.5.2",
+      "phase": "P5",
+      "wp": "5.5",
+      "wp_name": "运管服平台",
+      "name": "跨部门事件联动与工单闭环",
+      "deliverable": "事件/工单模块",
+      "role": "BE/FE",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "4.5.3"
+      ],
+      "deps_raw": "4.5.3",
+      "status": "todo"
+    },
+    {
+      "id": "5.5.3",
+      "phase": "P5",
+      "wp": "5.5",
+      "wp_name": "运管服平台",
+      "name": "移动端/和业务系统对接",
+      "deliverable": "移动端、集成模块",
+      "role": "FE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.5.1"
+      ],
+      "deps_raw": "5.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.6.1",
+      "phase": "P5",
+      "wp": "5.6",
+      "wp_name": "应用集成与联调",
+      "name": "5 应用与平台能力集成联调",
+      "deliverable": "联调记录",
+      "role": "全体",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "5.1~5.5",
+      "status": "todo"
+    },
+    {
+      "id": "5.6.2",
+      "phase": "P5",
+      "wp": "5.6",
+      "wp_name": "应用集成与联调",
+      "name": "统一门户与单点登录集成",
+      "deliverable": "门户集成版本",
+      "role": "FE/BE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.5.1",
+        "5.6.1"
+      ],
+      "deps_raw": "5.6.1/4.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.1.1",
+      "phase": "P6",
+      "wp": "6.1",
+      "wp_name": "测试计划",
+      "name": "测试计划与用例设计",
+      "deliverable": "测试计划、测试用例库",
+      "role": "QA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.3.2",
+        "G3"
+      ],
+      "deps_raw": "G3/1.3.2",
+      "status": "todo"
+    },
+    {
+      "id": "6.2.1",
+      "phase": "P6",
+      "wp": "6.2",
+      "wp_name": "单元与接口测试",
+      "name": "单元与接口测试",
+      "deliverable": "单元测试报告、接口测试报告",
+      "role": "QA/开发",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [],
+      "deps_raw": "4.x/5.x",
+      "status": "todo"
+    },
+    {
+      "id": "6.3.1",
+      "phase": "P6",
+      "wp": "6.3",
+      "wp_name": "系统集成测试",
+      "name": "系统集成测试（含二三维/跨应用）",
+      "deliverable": "集成测试报告",
+      "role": "QA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G5"
+      ],
+      "deps_raw": "G5",
+      "status": "todo"
+    },
+    {
+      "id": "6.4.1",
+      "phase": "P6",
+      "wp": "6.4",
+      "wp_name": "性能与压力",
+      "name": "性能与压力测试（大数据量/高并发/渲染帧率）",
+      "deliverable": "性能测试报告",
+      "role": "QA/OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.3.1"
+      ],
+      "deps_raw": "6.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.5.1",
+      "phase": "P6",
+      "wp": "6.5",
+      "wp_name": "安全与等保",
+      "name": "安全测试与渗透测试",
+      "deliverable": "安全测试报告",
+      "role": "SEC",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.3.1"
+      ],
+      "deps_raw": "6.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.5.2",
+      "phase": "P6",
+      "wp": "6.5",
+      "wp_name": "安全与等保",
+      "name": "等保三级测评与整改",
+      "deliverable": "测评报告、整改记录",
+      "role": "SEC/OP",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "6.5.1"
+      ],
+      "deps_raw": "6.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.6.1",
+      "phase": "P6",
+      "wp": "6.6",
+      "wp_name": "信创兼容",
+      "name": "信创/兼容性测试（国产 OS/CPU/DB/浏览器）",
+      "deliverable": "兼容性测试报告",
+      "role": "QA/OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.3.1"
+      ],
+      "deps_raw": "6.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.7.1",
+      "phase": "P6",
+      "wp": "6.7",
+      "wp_name": "验收 UAT",
+      "name": "用户验收测试（UAT）支持",
+      "deliverable": "UAT 记录、问题清单",
+      "role": "QA/PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.3.1"
+      ],
+      "deps_raw": "6.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.8.1",
+      "phase": "P6",
+      "wp": "6.8",
+      "wp_name": "回归收敛",
+      "name": "缺陷收敛与回归测试",
+      "deliverable": "回归测试报告、放行建议",
+      "role": "QA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "6.2~6.7",
+      "status": "todo"
+    },
+    {
+      "id": "7.1.1",
+      "phase": "P7",
+      "wp": "7.1",
+      "wp_name": "数据迁移",
+      "name": "数据迁移与入库（存量数据割接）",
+      "deliverable": "数据迁移报告、校验报告",
+      "role": "DE/DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G6"
+      ],
+      "deps_raw": "G6",
+      "status": "todo"
+    },
+    {
+      "id": "7.1.2",
+      "phase": "P7",
+      "wp": "7.1",
+      "wp_name": "数据迁移",
+      "name": "数据质量复核与底图校验",
+      "deliverable": "数据质检报告",
+      "role": "DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "7.1.1"
+      ],
+      "deps_raw": "7.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.2.1",
+      "phase": "P7",
+      "wp": "7.2",
+      "wp_name": "部署初始化",
+      "name": "生产环境部署（政务云/信创）",
+      "deliverable": "部署方案、部署记录",
+      "role": "OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "G6"
+      ],
+      "deps_raw": "G6",
+      "status": "todo"
+    },
+    {
+      "id": "7.2.2",
+      "phase": "P7",
+      "wp": "7.2",
+      "wp_name": "部署初始化",
+      "name": "系统配置、参数初始化与联通测试",
+      "deliverable": "初始化清单、联通记录",
+      "role": "OP/BE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "7.2.1"
+      ],
+      "deps_raw": "7.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.3.1",
+      "phase": "P7",
+      "wp": "7.3",
+      "wp_name": "培训",
+      "name": "用户培训（管理员+业务操作员）",
+      "deliverable": "培训材料、签到与考核记录",
+      "role": "PO/UI",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "7.2.2"
+      ],
+      "deps_raw": "7.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "7.4.1",
+      "phase": "P7",
+      "wp": "7.4",
+      "wp_name": "试运行",
+      "name": "试运行与保障",
+      "deliverable": "试运行报告、问题跟踪",
+      "role": "全体",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "7.3.1"
+      ],
+      "deps_raw": "7.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.5.1",
+      "phase": "P7",
+      "wp": "7.5",
+      "wp_name": "验收",
+      "name": "竣工材料与验收",
+      "deliverable": "验收报告、竣工文档全套",
+      "role": "PM",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "7.4.1"
+      ],
+      "deps_raw": "7.4.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.6.1",
+      "phase": "P7",
+      "wp": "7.6",
+      "wp_name": "上线",
+      "name": "正式上线与切换",
+      "deliverable": "上线报告、切换方案",
+      "role": "PM/OP",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "7.5.1"
+      ],
+      "deps_raw": "7.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "8.1.1",
+      "phase": "P8",
+      "wp": "8.1",
+      "wp_name": "运维体系",
+      "name": "运维体系与 SLA 建立",
+      "deliverable": "运维手册、SLA、应急预案",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "持续",
+      "deps": [
+        "G7"
+      ],
+      "deps_raw": "G7",
+      "status": "todo"
+    },
+    {
+      "id": "8.1.2",
+      "phase": "P8",
+      "wp": "8.1",
+      "wp_name": "运维体系",
+      "name": "7×24 监控、告警与值班",
+      "deliverable": "监控大屏、值班表",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "持续",
+      "deps": [
+        "8.1.1"
+      ],
+      "deps_raw": "8.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "8.1.3",
+      "phase": "P8",
+      "wp": "8.1",
+      "wp_name": "运维体系",
+      "name": "备份、容灾與恢复演练",
+      "deliverable": "备份策略、演练报告",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "季度",
+      "deps": [
+        "8.1.1"
+      ],
+      "deps_raw": "8.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "8.2.1",
+      "phase": "P8",
+      "wp": "8.2",
+      "wp_name": "版本迭代",
+      "name": "缺陷修复与版本迭代",
+      "deliverable": "迭代版本、变更记录",
+      "role": "全体",
+      "duration_w": null,
+      "duration_raw": "双周/月",
+      "deps": [],
+      "deps_raw": "持续",
+      "status": "todo"
+    },
+    {
+      "id": "8.2.2",
+      "phase": "P8",
+      "wp": "8.2",
+      "wp_name": "版本迭代",
+      "name": "新需求纳入平台能力（能力下沉）",
+      "deliverable": "能力评估与下沉记录",
+      "role": "SA/PO",
+      "duration_w": null,
+      "duration_raw": "季度",
+      "deps": [],
+      "deps_raw": "持续",
+      "status": "todo"
+    },
+    {
+      "id": "8.3.1",
+      "phase": "P8",
+      "wp": "8.3",
+      "wp_name": "能力运营",
+      "name": "平台能力运营与应用生态扩展",
+      "deliverable": "运营报告、新应用接入",
+      "role": "PO/SA",
+      "duration_w": null,
+      "duration_raw": "持续",
+      "deps": [
+        "8.2.2"
+      ],
+      "deps_raw": "8.2.2",
+      "status": "todo"
+    }
+  ]
+}
