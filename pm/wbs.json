@@ -20,18 +20,18 @@
     },
     {
       "id": "P1",
-      "name": "需求调研",
-      "goal": "摸清业务与数据现状,冻结需求基线",
-      "baseline": "8~10 W",
+      "name": "技术调研与平台能力定义",
+      "goal": "摸清开源生态与先进技术版图,定义平台能力,冻结需求基线",
+      "baseline": "6~8 W",
       "gate": "G1",
       "start_week": 5,
-      "end_week": 14,
+      "end_week": 12,
       "critical": false
     },
     {
       "id": "P2",
       "name": "产品与技术路线",
-      "goal": "确定技术选型、架构与产品演进路线",
+      "goal": "基于 P1 技术调研确定技术选型、架构与产品演进路线",
       "baseline": "6~8 W（与 P1 部分并行）",
       "gate": "G2",
       "start_week": 8,
@@ -113,7 +113,12 @@
     "5.3": "城市地下管线系统",
     "5.4": "城市建筑物管理系统",
     "5.5": "运管服平台",
-    "5.6": "应用集成与联调"
+    "5.6": "应用集成与联调",
+    "1.1": "调研计划",
+    "1.2": "开源生态调研",
+    "1.3": "先进技术调研",
+    "1.4": "能力定义与基线",
+    "1.5": "评审与冻结"
   },
   "gates": [
     {
@@ -134,7 +139,7 @@
       "id": "G1",
       "name": "需求门禁",
       "criteria": [
-        "SRS 通过各委办局业务代表签字确认",
+        "平台能力规格说明书通过技术评审（含消费方复用场景核对）",
         "需求基线冻结",
         "追溯矩阵建立",
         "优先级/MVP 范围书面确认。变更走 CCB（变更控制委员会）"
@@ -231,7 +236,7 @@
     {
       "id": "M1",
       "name": "需求基线冻结",
-      "criteria": "SRS 签字确认、MVP 范围明确",
+      "criteria": "能力规格评审通过、MVP 范围明确",
       "time": "T+3M"
     },
     {
@@ -521,10 +526,10 @@
       "id": "1.1.1",
       "phase": "P1",
       "wp": "1.1",
-      "wp_name": "业务需求调研",
-      "name": "制定调研计划与提纲",
-      "deliverable": "调研计划、访谈提纲、问卷",
-      "role": "PO",
+      "wp_name": "调研计划",
+      "name": "制定技术调研计划与提纲",
+      "deliverable": "调研计划、调研提纲、评估维度定义",
+      "role": "PO/SA",
       "duration_w": 1.0,
       "duration_raw": "1 W",
       "deps": [
@@ -534,95 +539,15 @@
       "status": "todo"
     },
     {
-      "id": "1.1.2",
-      "phase": "P1",
-      "wp": "1.1",
-      "wp_name": "业务需求调研",
-      "name": "多规合一业务需求调研",
-      "deliverable": "业务流程图、需求条目",
-      "role": "PO/BR",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "1.1.1"
-      ],
-      "deps_raw": "1.1.1",
-      "status": "todo"
-    },
-    {
-      "id": "1.1.3",
-      "phase": "P1",
-      "wp": "1.1",
-      "wp_name": "业务需求调研",
-      "name": "自然资源一张图需求调研",
-      "deliverable": "业务流程图、需求条目",
-      "role": "PO/BR",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "1.1.1"
-      ],
-      "deps_raw": "1.1.1",
-      "status": "todo"
-    },
-    {
-      "id": "1.1.4",
-      "phase": "P1",
-      "wp": "1.1",
-      "wp_name": "业务需求调研",
-      "name": "地下管线系统需求调研",
-      "deliverable": "业务流程图、需求条目",
-      "role": "PO/BR",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "1.1.1"
-      ],
-      "deps_raw": "1.1.1",
-      "status": "todo"
-    },
-    {
-      "id": "1.1.5",
-      "phase": "P1",
-      "wp": "1.1",
-      "wp_name": "业务需求调研",
-      "name": "建筑物管理系统需求调研",
-      "deliverable": "业务流程图、需求条目",
-      "role": "PO/BR",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "1.1.1"
-      ],
-      "deps_raw": "1.1.1",
-      "status": "todo"
-    },
-    {
-      "id": "1.1.6",
-      "phase": "P1",
-      "wp": "1.1",
-      "wp_name": "业务需求调研",
-      "name": "运管服平台需求调研",
-      "deliverable": "业务流程图、需求条目",
-      "role": "PO/BR",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "1.1.1"
-      ],
-      "deps_raw": "1.1.1",
-      "status": "todo"
-    },
-    {
       "id": "1.2.1",
       "phase": "P1",
       "wp": "1.2",
-      "wp_name": "数据现状普查",
-      "name": "数据现状普查（横纵盘点）",
-      "deliverable": "数据资源目录、数据底账",
-      "role": "DA/DE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
+      "wp_name": "开源生态调研",
+      "name": "GitHub 开源 GIS 平台盘点与能力矩阵",
+      "deliverable": "开源平台清单、能力矩阵（渲染/服务/存储/二三维/扩展性）",
+      "role": "SA/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
       "deps": [
         "1.1.1"
       ],
@@ -633,10 +558,10 @@
       "id": "1.2.2",
       "phase": "P1",
       "wp": "1.2",
-      "wp_name": "数据现状普查",
-      "name": "数据标准与坐标系统梳理",
-      "deliverable": "坐标系/高程基准清单、数据标准现状",
-      "role": "DA",
+      "wp_name": "开源生态调研",
+      "name": "开源技术栈组合方案调研",
+      "deliverable": "技术栈组合候选方案（前端/服务/存储/处理各层）",
+      "role": "SA",
       "duration_w": 2.0,
       "duration_raw": "2 W",
       "deps": [
@@ -649,74 +574,166 @@
       "id": "1.2.3",
       "phase": "P1",
       "wp": "1.2",
-      "wp_name": "数据现状普查",
-      "name": "存量系统接口与集成调研",
-      "deliverable": "现有系统清单、接口清单",
-      "role": "SA/BE",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [],
-      "deps_raw": "1.1.x",
+      "wp_name": "开源生态调研",
+      "name": "开源许可证与合规盘点",
+      "deliverable": "许可证合规清单（GPL/AGPL 传染风险、商用限制）",
+      "role": "SA/SEC",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "1.2.1"
+      ],
+      "deps_raw": "1.2.1",
       "status": "todo"
     },
     {
       "id": "1.3.1",
       "phase": "P1",
       "wp": "1.3",
-      "wp_name": "需求规格",
-      "name": "WRITE 需求规格说明书（SRS）",
-      "deliverable": "SRS（功能+非功能+接口）",
-      "role": "PO",
+      "wp_name": "先进技术调研",
+      "name": "地理数据生产技术调研·数据生产效率",
+      "deliverable": "数据生产效率技术报告（自动化采集/AI 辅助建库/众源更新等）",
+      "role": "DA/SA",
       "duration_w": 2.0,
       "duration_raw": "2 W",
-      "deps": [],
-      "deps_raw": "1.1.x/1.2.x",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
       "status": "todo"
     },
     {
       "id": "1.3.2",
       "phase": "P1",
       "wp": "1.3",
-      "wp_name": "需求规格",
-      "name": "需求追溯矩阵",
-      "deliverable": "需求-来源-用例-测试用例追溯表",
-      "role": "PO/QA",
-      "duration_w": 1.0,
-      "duration_raw": "1 W",
+      "wp_name": "先进技术调研",
+      "name": "空间数据库技术调研",
+      "deliverable": "空间数据库技术报告（PostGIS/时空索引/分布式空间存储/三维模型库）",
+      "role": "DA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
       "deps": [
-        "1.3.1"
+        "1.1.1"
       ],
-      "deps_raw": "1.3.1",
+      "deps_raw": "1.1.1",
       "status": "todo"
     },
     {
       "id": "1.3.3",
       "phase": "P1",
       "wp": "1.3",
-      "wp_name": "需求规格",
-      "name": "需求优先级与 MVP 划分",
-      "deliverable": "MoSCoW 优先级清单、MVP 范围",
-      "role": "PO/PM",
-      "duration_w": 1.0,
-      "duration_raw": "1 W",
+      "wp_name": "先进技术调研",
+      "name": "数据处理技术调研·GDAL/OGC/STAC/云原生",
+      "deliverable": "数据处理技术报告（格式转换/栅矢处理/云原生地理处理/瓦片流水线）",
+      "role": "DE/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
       "deps": [
-        "1.3.1"
+        "1.1.1"
       ],
-      "deps_raw": "1.3.1",
+      "deps_raw": "1.1.1",
       "status": "todo"
     },
     {
       "id": "1.4.1",
       "phase": "P1",
       "wp": "1.4",
-      "wp_name": "评审与基线",
-      "name": "需求评审与基线冻结",
-      "deliverable": "评审纪要、需求基线 v1.0",
-      "role": "全体/BR",
+      "wp_name": "能力定义与基线",
+      "name": "技术结合与优化方案（含 PoC 验证点清单）",
+      "deliverable": "开源项目×先进技术结合方案、PoC 验证点清单",
+      "role": "SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.2.2",
+        "1.2.3",
+        "1.3.1",
+        "1.3.2",
+        "1.3.3"
+      ],
+      "deps_raw": "1.2.2/1.2.3/1.3.1/1.3.2/1.3.3",
+      "status": "todo"
+    },
+    {
+      "id": "1.4.2",
+      "phase": "P1",
+      "wp": "1.4",
+      "wp_name": "能力定义与基线",
+      "name": "平台级数据标准与规范梳理",
+      "deliverable": "平台数据标准建议（坐标系/元数据/服务接口规范）",
+      "role": "DA/SA",
+      "duration_w": 1.5,
+      "duration_raw": "1.5 W",
+      "deps": [
+        "1.3.2"
+      ],
+      "deps_raw": "1.3.2",
+      "status": "todo"
+    },
+    {
+      "id": "1.4.3",
+      "phase": "P1",
+      "wp": "1.4",
+      "wp_name": "能力定义与基线",
+      "name": "平台能力规格说明书（含消费方复用场景核对）",
+      "deliverable": "平台能力规格说明书、5 类参照应用复用场景核对表",
+      "role": "PO",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.4.1",
+        "1.4.2"
+      ],
+      "deps_raw": "1.4.1/1.4.2",
+      "status": "todo"
+    },
+    {
+      "id": "1.4.4",
+      "phase": "P1",
+      "wp": "1.4",
+      "wp_name": "能力定义与基线",
+      "name": "需求追溯矩阵",
+      "deliverable": "能力-来源-验证场景-测试用例追溯表",
+      "role": "PO/QA",
       "duration_w": 1.0,
       "duration_raw": "1 W",
-      "deps": [],
-      "deps_raw": "1.3.x",
+      "deps": [
+        "1.4.3"
+      ],
+      "deps_raw": "1.4.3",
+      "status": "todo"
+    },
+    {
+      "id": "1.4.5",
+      "phase": "P1",
+      "wp": "1.4",
+      "wp_name": "能力定义与基线",
+      "name": "能力优先级与 MVP 划分",
+      "deliverable": "MoSCoW 优先级清单、MVP 范围",
+      "role": "PO/PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "1.4.3"
+      ],
+      "deps_raw": "1.4.3",
+      "status": "todo"
+    },
+    {
+      "id": "1.5.1",
+      "phase": "P1",
+      "wp": "1.5",
+      "wp_name": "评审与冻结",
+      "name": "技术调研评审与基线冻结",
+      "deliverable": "评审纪要、需求基线 v1.0",
+      "role": "全体",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "1.4.4",
+        "1.4.5"
+      ],
+      "deps_raw": "1.4.4/1.4.5",
       "status": "todo"
     },
     {
