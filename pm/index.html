@@ -154,7 +154,7 @@ footer{color:var(--sub);font-size:12px;margin-top:24px;text-align:center}
   <div class="panel">
     <div class="help-block">
       <h3>这个看板是干什么的？</h3>
-      <p>MatrixSpace 项目从立项到上线拆成 <b>9 个阶段、上百项任务</b>。这个看板把它们变成一页"进度地图"：打开就知道项目走到哪、什么事被卡住、下一个关卡是什么。<b>不需要联网、不需要安装软件，双击 index.html 就能打开。</b></p>
+      <p>MatrixSpace 项目从立项到上线拆成 <b>8 个阶段、98 项任务</b>。这个看板把它们变成一页"进度地图"：打开就知道项目走到哪、什么事被卡住、下一个关卡是什么。<b>不需要联网、不需要安装软件，双击 index.html 就能打开。</b></p>
     </div>
     <div class="help-block">
       <h3>怎么更新进度？（三种方式，任选其一）</h3>
@@ -177,8 +177,8 @@ footer{color:var(--sub);font-size:12px;margin-top:24px;text-align:center}
       <h3>名词小词典</h3>
       <ul style="margin-left:20px">
         <li><b>任务清单（WBS）</b>：把项目拆成一件件能分给具体人干的小任务。</li>
-        <li><b>门禁（G0~G7）</b>：阶段结束前的"关卡"，检查项全过了才能进入下一阶段，防止带病推进。</li>
-        <li><b>里程碑（M0~M8）</b>：对外可宣布的大事点，如"平台 Beta 发布"。</li>
+        <li><b>门禁（G0~G6）</b>：阶段结束前的"关卡"，检查项全过了才能进入下一阶段，防止带病推进。</li>
+        <li><b>里程碑（M0~M7）</b>：对外可宣布的大事点，如"平台 Beta 发布"。</li>
         <li><b>关键路径</b>：不能耽误的主线环节。本项目的主线是"平台先做到能用（G4），5 个应用再大规模开发"。</li>
         <li><b>工作包</b>：阶段内的一组相关任务，如"数据引擎""渲染引擎"。</li>
       </ul>
@@ -196,8 +196,8 @@ var WBS_DATA = {
     "title": "地上地下二三维一体化地理信息基础支撑平台",
     "source": "docs/02-全生命周期任务分解(WBS).md",
     "generated_by": "gen_wbs.py",
-    "total_tasks": 115,
-    "total_weeks": 78
+    "total_tasks": 98,
+    "total_weeks": 74
   },
   "phases": [
     {
@@ -252,42 +252,32 @@ var WBS_DATA = {
     },
     {
       "id": "P5",
-      "name": "应用系统开发",
-      "goal": "基于平台交付 5 类政务应用",
-      "baseline": "16~20 W（与 P4 后半并行）",
+      "name": "测试",
+      "goal": "功能/性能/安全/兼容/验收测试",
+      "baseline": "10~12 W",
       "gate": "G5",
-      "start_week": 40,
+      "start_week": 48,
       "end_week": 59,
       "critical": true
     },
     {
       "id": "P6",
-      "name": "测试",
-      "goal": "功能/性能/安全/兼容/验收测试",
-      "baseline": "10~12 W（与 P5 尾段并行）",
+      "name": "交付上线",
+      "goal": "数据迁移、部署、培训、试运行、验收",
+      "baseline": "8~10 W",
       "gate": "G6",
-      "start_week": 52,
-      "end_week": 63,
+      "start_week": 58,
+      "end_week": 67,
       "critical": true
     },
     {
       "id": "P7",
-      "name": "交付上线",
-      "goal": "数据迁移、部署、培训、试运行、验收",
-      "baseline": "8~10 W",
-      "gate": "G7",
-      "start_week": 62,
-      "end_week": 71,
-      "critical": true
-    },
-    {
-      "id": "P8",
       "name": "运维与迭代",
       "goal": "稳定运行、监控、版本迭代、能力下沉",
       "baseline": "持续",
       "gate": "季度评审",
-      "start_week": 71,
-      "end_week": 78,
+      "start_week": 67,
+      "end_week": 74,
       "critical": false
     }
   ],
@@ -300,12 +290,6 @@ var WBS_DATA = {
     "4.5": "平台通用能力",
     "4.6": "能力开放与平台门户",
     "4.7": "平台集成测试与 Beta 发布",
-    "5.1": "多规合一系统",
-    "5.2": "自然资源一张图系统",
-    "5.3": "城市地下管线系统",
-    "5.4": "城市建筑物管理系统",
-    "5.5": "运管服平台",
-    "5.6": "应用集成与联调",
     "1.1": "调研计划",
     "1.2": "开源生态调研",
     "1.3": "先进技术调研",
@@ -380,18 +364,6 @@ var WBS_DATA = {
     },
     {
       "id": "G5",
-      "name": "应用门禁",
-      "criteria": [
-        "5 类应用功能开发完成",
-        "与平台能力（地图服务、空间分析、认证权限、工作流）集成联调通过",
-        "统一门户可用"
-      ],
-      "note": "",
-      "status": "pending",
-      "phase": "P5"
-    },
-    {
-      "id": "G6",
       "name": "测试门禁",
       "criteria": [
         "用例执行率 100%、致命/严重缺陷清零",
@@ -402,10 +374,10 @@ var WBS_DATA = {
       ],
       "note": "",
       "status": "pending",
-      "phase": "P6"
+      "phase": "P5"
     },
     {
-      "id": "G7",
+      "id": "G6",
       "name": "验收门禁",
       "criteria": [
         "竣工验收通过",
@@ -415,7 +387,7 @@ var WBS_DATA = {
       ],
       "note": "",
       "status": "pending",
-      "phase": "P7"
+      "phase": "P6"
     }
   ],
   "milestones": [
@@ -451,27 +423,21 @@ var WBS_DATA = {
     },
     {
       "id": "M5",
-      "name": "应用开发完成",
-      "criteria": "5 类应用功能完成、联调通过",
-      "time": "T+13M"
+      "name": "测试放行",
+      "criteria": "功能/性能/安全/等保/兼容/ UAT 通过",
+      "time": "T+14M"
     },
     {
       "id": "M6",
-      "name": "测试放行",
-      "criteria": "功能/性能/安全/等保/兼容/ UAT 通过",
-      "time": "T+15M"
+      "name": "竣工验收上线",
+      "criteria": "数据迁移、部署、培训、验收完成",
+      "time": "T+16M"
     },
     {
       "id": "M7",
-      "name": "竣工验收上线",
-      "criteria": "数据迁移、部署、培训、验收完成",
-      "time": "T+17M"
-    },
-    {
-      "id": "M8",
       "name": "稳定运维",
       "criteria": "试运行稳定、进入持续迭代",
-      "time": "T+18M"
+      "time": "T+17M"
     }
   ],
   "tasks": [
@@ -1675,59 +1641,43 @@ var WBS_DATA = {
       "id": "5.1.1",
       "phase": "P5",
       "wp": "5.1",
-      "wp_name": "多规合一系统",
-      "name": "规划数据整合与\"多规\"差异分析模型",
-      "deliverable": "数据模型、差异分析模块",
-      "role": "DE/BE",
-      "duration_w": 4.0,
-      "duration_raw": "4 W",
+      "wp_name": "测试计划",
+      "name": "测试计划与用例设计",
+      "deliverable": "测试计划、测试用例库",
+      "role": "QA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
       "deps": [
-        "3.3.2",
-        "G4"
+        "G3",
+        "1.4.4"
       ],
-      "deps_raw": "G4/3.3.2",
-      "status": "todo"
-    },
-    {
-      "id": "5.1.2",
-      "phase": "P5",
-      "wp": "5.1",
-      "wp_name": "多规合一系统",
-      "name": "规划\"一张底图\"与叠加比对",
-      "deliverable": "比对功能",
-      "role": "FE/BE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
-      "deps": [
-        "5.1.1"
-      ],
-      "deps_raw": "5.1.1",
-      "status": "todo"
-    },
-    {
-      "id": "5.1.3",
-      "phase": "P5",
-      "wp": "5.1",
-      "wp_name": "多规合一系统",
-      "name": "规划辅助编制与合规检测",
-      "deliverable": "编制/检测模块",
-      "role": "BE/FE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
-      "deps": [
-        "5.1.1"
-      ],
-      "deps_raw": "5.1.1",
+      "deps_raw": "G3/1.4.4",
       "status": "todo"
     },
     {
       "id": "5.2.1",
       "phase": "P5",
       "wp": "5.2",
-      "wp_name": "自然资源一张图系统",
-      "name": "自然资源专题数据图层体系",
-      "deliverable": "图层目录、专题图层",
-      "role": "DE/DA",
+      "wp_name": "单元与接口测试",
+      "name": "单元与接口测试",
+      "deliverable": "单元测试报告、接口测试报告",
+      "role": "QA/开发",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.x"
+      ],
+      "deps_raw": "4.x",
+      "status": "todo"
+    },
+    {
+      "id": "5.3.1",
+      "phase": "P5",
+      "wp": "5.3",
+      "wp_name": "系统集成测试",
+      "name": "系统集成测试（二三维/能力集成）",
+      "deliverable": "集成测试报告",
+      "role": "QA",
       "duration_w": 3.0,
       "duration_raw": "3 W",
       "deps": [
@@ -1737,81 +1687,15 @@ var WBS_DATA = {
       "status": "todo"
     },
     {
-      "id": "5.2.2",
+      "id": "5.4.1",
       "phase": "P5",
-      "wp": "5.2",
-      "wp_name": "自然资源一张图系统",
-      "name": "二三维一张图浏览与查询统计",
-      "deliverable": "浏览/查询模块",
-      "role": "FE/BE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
-      "deps": [
-        "5.2.1"
-      ],
-      "deps_raw": "5.2.1",
-      "status": "todo"
-    },
-    {
-      "id": "5.2.3",
-      "phase": "P5",
-      "wp": "5.2",
-      "wp_name": "自然资源一张图系统",
-      "name": "自然资源监测与态势分析",
-      "deliverable": "监测分析模块",
-      "role": "BE/FE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
-      "deps": [
-        "5.2.1"
-      ],
-      "deps_raw": "5.2.1",
-      "status": "todo"
-    },
-    {
-      "id": "5.3.1",
-      "phase": "P5",
-      "wp": "5.3",
-      "wp_name": "城市地下管线系统",
-      "name": "管线数据建模与三维管线入库",
-      "deliverable": "管线模型、入库管线库",
-      "role": "DE/DA",
-      "duration_w": 4.0,
-      "duration_raw": "4 W",
-      "deps": [
-        "3.2.2",
-        "G4"
-      ],
-      "deps_raw": "G4/3.2.2",
-      "status": "todo"
-    },
-    {
-      "id": "5.3.2",
-      "phase": "P5",
-      "wp": "5.3",
-      "wp_name": "城市地下管线系统",
-      "name": "三维管线浏览、剖分与开挖分析",
-      "deliverable": "管线可视化与分析模块",
-      "role": "FE/BE",
-      "duration_w": 4.0,
-      "duration_raw": "4 W",
-      "deps": [
-        "4.4.4",
-        "5.3.1"
-      ],
-      "deps_raw": "5.3.1/4.4.4",
-      "status": "todo"
-    },
-    {
-      "id": "5.3.3",
-      "phase": "P5",
-      "wp": "5.3",
-      "wp_name": "城市地下管线系统",
-      "name": "管线隐患排查与事故模拟",
-      "deliverable": "隐患/模拟模块",
-      "role": "BE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
+      "wp": "5.4",
+      "wp_name": "性能与压力",
+      "name": "性能与压力测试（大数据量/高并发/渲染帧率）",
+      "deliverable": "性能测试报告",
+      "role": "QA/OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
       "deps": [
         "5.3.1"
       ],
@@ -1819,94 +1703,29 @@ var WBS_DATA = {
       "status": "todo"
     },
     {
-      "id": "5.4.1",
-      "phase": "P5",
-      "wp": "5.4",
-      "wp_name": "城市建筑物管理系统",
-      "name": "建筑物三维模型（倾斜/BIM）接入与管理",
-      "deliverable": "建筑模型库、管理模块",
-      "role": "DE/BE",
-      "duration_w": 4.0,
-      "duration_raw": "4 W",
-      "deps": [
-        "4.4.4",
-        "G4"
-      ],
-      "deps_raw": "G4/4.4.4",
-      "status": "todo"
-    },
-    {
-      "id": "5.4.2",
-      "phase": "P5",
-      "wp": "5.4",
-      "wp_name": "城市建筑物管理系统",
-      "name": "建筑物属性管理与查询统计",
-      "deliverable": "属性管理模块",
-      "role": "FE/BE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
-      "deps": [
-        "5.4.1"
-      ],
-      "deps_raw": "5.4.1",
-      "status": "todo"
-    },
-    {
-      "id": "5.4.3",
-      "phase": "P5",
-      "wp": "5.4",
-      "wp_name": "城市建筑物管理系统",
-      "name": "建筑物变化监测与实景应用",
-      "deliverable": "变化监测模块",
-      "role": "BE/FE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
-      "deps": [
-        "5.4.1"
-      ],
-      "deps_raw": "5.4.1",
-      "status": "todo"
-    },
-    {
       "id": "5.5.1",
       "phase": "P5",
       "wp": "5.5",
-      "wp_name": "运管服平台",
-      "name": "城市运行态势\"一屏统览\"",
-      "deliverable": "大屏/驾驶舱",
-      "role": "FE",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
+      "wp_name": "安全与等保",
+      "name": "安全测试与渗透测试",
+      "deliverable": "安全测试报告",
+      "role": "SEC",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
       "deps": [
-        "G4"
+        "5.3.1"
       ],
-      "deps_raw": "G4",
+      "deps_raw": "5.3.1",
       "status": "todo"
     },
     {
       "id": "5.5.2",
       "phase": "P5",
       "wp": "5.5",
-      "wp_name": "运管服平台",
-      "name": "跨部门事件联动与工单闭环",
-      "deliverable": "事件/工单模块",
-      "role": "BE/FE",
-      "duration_w": 4.0,
-      "duration_raw": "4 W",
-      "deps": [
-        "4.5.3"
-      ],
-      "deps_raw": "4.5.3",
-      "status": "todo"
-    },
-    {
-      "id": "5.5.3",
-      "phase": "P5",
-      "wp": "5.5",
-      "wp_name": "运管服平台",
-      "name": "移动端/和业务系统对接",
-      "deliverable": "移动端、集成模块",
-      "role": "FE/BE",
+      "wp_name": "安全与等保",
+      "name": "等保三级测评与整改",
+      "deliverable": "测评报告、整改记录",
+      "role": "SEC/OP",
       "duration_w": 3.0,
       "duration_raw": "3 W",
       "deps": [
@@ -1919,72 +1738,56 @@ var WBS_DATA = {
       "id": "5.6.1",
       "phase": "P5",
       "wp": "5.6",
-      "wp_name": "应用集成与联调",
-      "name": "5 应用与平台能力集成联调",
-      "deliverable": "联调记录",
-      "role": "全体",
+      "wp_name": "信创兼容",
+      "name": "信创/兼容性测试（国产 OS/CPU/DB/浏览器）",
+      "deliverable": "兼容性测试报告",
+      "role": "QA/OP",
       "duration_w": 2.0,
       "duration_raw": "2 W",
-      "deps": [],
-      "deps_raw": "5.1~5.5",
+      "deps": [
+        "5.3.1"
+      ],
+      "deps_raw": "5.3.1",
       "status": "todo"
     },
     {
-      "id": "5.6.2",
+      "id": "5.7.1",
       "phase": "P5",
-      "wp": "5.6",
-      "wp_name": "应用集成与联调",
-      "name": "统一门户与单点登录集成",
-      "deliverable": "门户集成版本",
-      "role": "FE/BE",
-      "duration_w": 1.0,
-      "duration_raw": "1 W",
+      "wp": "5.7",
+      "wp_name": "验收 UAT",
+      "name": "用户验收测试（UAT）支持",
+      "deliverable": "UAT 记录、问题清单",
+      "role": "QA/PO",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
       "deps": [
-        "4.5.1",
-        "5.6.1"
+        "5.3.1"
       ],
-      "deps_raw": "5.6.1/4.5.1",
+      "deps_raw": "5.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.8.1",
+      "phase": "P5",
+      "wp": "5.8",
+      "wp_name": "回归收敛",
+      "name": "缺陷收敛与回归测试",
+      "deliverable": "回归测试报告、放行建议",
+      "role": "QA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "5.2~5.7",
       "status": "todo"
     },
     {
       "id": "6.1.1",
       "phase": "P6",
       "wp": "6.1",
-      "wp_name": "测试计划",
-      "name": "测试计划与用例设计",
-      "deliverable": "测试计划、测试用例库",
-      "role": "QA",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "1.3.2",
-        "G3"
-      ],
-      "deps_raw": "G3/1.3.2",
-      "status": "todo"
-    },
-    {
-      "id": "6.2.1",
-      "phase": "P6",
-      "wp": "6.2",
-      "wp_name": "单元与接口测试",
-      "name": "单元与接口测试",
-      "deliverable": "单元测试报告、接口测试报告",
-      "role": "QA/开发",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
-      "deps": [],
-      "deps_raw": "4.x/5.x",
-      "status": "todo"
-    },
-    {
-      "id": "6.3.1",
-      "phase": "P6",
-      "wp": "6.3",
-      "wp_name": "系统集成测试",
-      "name": "系统集成测试（含二三维/跨应用）",
-      "deliverable": "集成测试报告",
-      "role": "QA",
+      "wp_name": "数据迁移",
+      "name": "平台数据入库与校验",
+      "deliverable": "数据迁移报告、校验报告",
+      "role": "DE/DA",
       "duration_w": 3.0,
       "duration_raw": "3 W",
       "deps": [
@@ -1994,13 +1797,77 @@ var WBS_DATA = {
       "status": "todo"
     },
     {
+      "id": "6.1.2",
+      "phase": "P6",
+      "wp": "6.1",
+      "wp_name": "数据迁移",
+      "name": "数据质量复核与底图校验",
+      "deliverable": "数据质检报告",
+      "role": "DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.1.1"
+      ],
+      "deps_raw": "6.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.2.1",
+      "phase": "P6",
+      "wp": "6.2",
+      "wp_name": "部署初始化",
+      "name": "生产环境部署（政务云/信创）",
+      "deliverable": "部署方案、部署记录",
+      "role": "OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "G5"
+      ],
+      "deps_raw": "G5",
+      "status": "todo"
+    },
+    {
+      "id": "6.2.2",
+      "phase": "P6",
+      "wp": "6.2",
+      "wp_name": "部署初始化",
+      "name": "系统配置、参数初始化与联通测试",
+      "deliverable": "初始化清单、联通记录",
+      "role": "OP/BE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "6.2.1"
+      ],
+      "deps_raw": "6.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.3.1",
+      "phase": "P6",
+      "wp": "6.3",
+      "wp_name": "培训",
+      "name": "用户培训（管理员+开发者）",
+      "deliverable": "培训材料、签到与考核记录",
+      "role": "PO/UI",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.2.2"
+      ],
+      "deps_raw": "6.2.2",
+      "status": "todo"
+    },
+    {
       "id": "6.4.1",
       "phase": "P6",
       "wp": "6.4",
-      "wp_name": "性能与压力",
-      "name": "性能与压力测试（大数据量/高并发/渲染帧率）",
-      "deliverable": "性能测试报告",
-      "role": "QA/OP",
+      "wp_name": "试运行",
+      "name": "试运行与保障",
+      "deliverable": "试运行报告、问题跟踪",
+      "role": "全体",
       "duration_w": 2.0,
       "duration_raw": "2 W",
       "deps": [
@@ -2013,28 +1880,28 @@ var WBS_DATA = {
       "id": "6.5.1",
       "phase": "P6",
       "wp": "6.5",
-      "wp_name": "安全与等保",
-      "name": "安全测试与渗透测试",
-      "deliverable": "安全测试报告",
-      "role": "SEC",
+      "wp_name": "验收",
+      "name": "竣工材料与验收",
+      "deliverable": "验收报告、竣工文档全套",
+      "role": "PM",
       "duration_w": 2.0,
       "duration_raw": "2 W",
       "deps": [
-        "6.3.1"
+        "6.4.1"
       ],
-      "deps_raw": "6.3.1",
+      "deps_raw": "6.4.1",
       "status": "todo"
     },
     {
-      "id": "6.5.2",
+      "id": "6.6.1",
       "phase": "P6",
-      "wp": "6.5",
-      "wp_name": "安全与等保",
-      "name": "等保三级测评与整改",
-      "deliverable": "测评报告、整改记录",
-      "role": "SEC/OP",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
+      "wp": "6.6",
+      "wp_name": "上线",
+      "name": "正式上线与切换",
+      "deliverable": "上线报告、切换方案",
+      "role": "PM/OP",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
       "deps": [
         "6.5.1"
       ],
@@ -2042,61 +1909,15 @@ var WBS_DATA = {
       "status": "todo"
     },
     {
-      "id": "6.6.1",
-      "phase": "P6",
-      "wp": "6.6",
-      "wp_name": "信创兼容",
-      "name": "信创/兼容性测试（国产 OS/CPU/DB/浏览器）",
-      "deliverable": "兼容性测试报告",
-      "role": "QA/OP",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "6.3.1"
-      ],
-      "deps_raw": "6.3.1",
-      "status": "todo"
-    },
-    {
-      "id": "6.7.1",
-      "phase": "P6",
-      "wp": "6.7",
-      "wp_name": "验收 UAT",
-      "name": "用户验收测试（UAT）支持",
-      "deliverable": "UAT 记录、问题清单",
-      "role": "QA/PO/BR",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "6.3.1"
-      ],
-      "deps_raw": "6.3.1",
-      "status": "todo"
-    },
-    {
-      "id": "6.8.1",
-      "phase": "P6",
-      "wp": "6.8",
-      "wp_name": "回归收敛",
-      "name": "缺陷收敛与回归测试",
-      "deliverable": "回归测试报告、放行建议",
-      "role": "QA",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [],
-      "deps_raw": "6.2~6.7",
-      "status": "todo"
-    },
-    {
       "id": "7.1.1",
       "phase": "P7",
       "wp": "7.1",
-      "wp_name": "数据迁移",
-      "name": "数据迁移与入库（存量数据割接）",
-      "deliverable": "数据迁移报告、校验报告",
-      "role": "DE/DA",
-      "duration_w": 3.0,
-      "duration_raw": "3 W",
+      "wp_name": "运维体系",
+      "name": "运维体系与 SLA 建立",
+      "deliverable": "运维手册、SLA、应急预案",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "持续",
       "deps": [
         "G6"
       ],
@@ -2107,12 +1928,28 @@ var WBS_DATA = {
       "id": "7.1.2",
       "phase": "P7",
       "wp": "7.1",
-      "wp_name": "数据迁移",
-      "name": "数据质量复核与底图校验",
-      "deliverable": "数据质检报告",
-      "role": "DE",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
+      "wp_name": "运维体系",
+      "name": "7×24 监控、告警与值班",
+      "deliverable": "监控大屏、值班表",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "持续",
+      "deps": [
+        "7.1.1"
+      ],
+      "deps_raw": "7.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.1.3",
+      "phase": "P7",
+      "wp": "7.1",
+      "wp_name": "运维体系",
+      "name": "备份、容灾與恢复演练",
+      "deliverable": "备份策略、演练报告",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "季度",
       "deps": [
         "7.1.1"
       ],
@@ -2123,150 +1960,6 @@ var WBS_DATA = {
       "id": "7.2.1",
       "phase": "P7",
       "wp": "7.2",
-      "wp_name": "部署初始化",
-      "name": "生产环境部署（政务云/信创）",
-      "deliverable": "部署方案、部署记录",
-      "role": "OP",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "G6"
-      ],
-      "deps_raw": "G6",
-      "status": "todo"
-    },
-    {
-      "id": "7.2.2",
-      "phase": "P7",
-      "wp": "7.2",
-      "wp_name": "部署初始化",
-      "name": "系统配置、参数初始化与联通测试",
-      "deliverable": "初始化清单、联通记录",
-      "role": "OP/BE",
-      "duration_w": 1.0,
-      "duration_raw": "1 W",
-      "deps": [
-        "7.2.1"
-      ],
-      "deps_raw": "7.2.1",
-      "status": "todo"
-    },
-    {
-      "id": "7.3.1",
-      "phase": "P7",
-      "wp": "7.3",
-      "wp_name": "培训",
-      "name": "用户培训（管理员+业务操作员）",
-      "deliverable": "培训材料、签到与考核记录",
-      "role": "PO/UI",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "7.2.2"
-      ],
-      "deps_raw": "7.2.2",
-      "status": "todo"
-    },
-    {
-      "id": "7.4.1",
-      "phase": "P7",
-      "wp": "7.4",
-      "wp_name": "试运行",
-      "name": "试运行与保障",
-      "deliverable": "试运行报告、问题跟踪",
-      "role": "全体",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "7.3.1"
-      ],
-      "deps_raw": "7.3.1",
-      "status": "todo"
-    },
-    {
-      "id": "7.5.1",
-      "phase": "P7",
-      "wp": "7.5",
-      "wp_name": "验收",
-      "name": "竣工材料与验收",
-      "deliverable": "验收报告、竣工文档全套",
-      "role": "PM",
-      "duration_w": 2.0,
-      "duration_raw": "2 W",
-      "deps": [
-        "7.4.1"
-      ],
-      "deps_raw": "7.4.1",
-      "status": "todo"
-    },
-    {
-      "id": "7.6.1",
-      "phase": "P7",
-      "wp": "7.6",
-      "wp_name": "上线",
-      "name": "正式上线与切换",
-      "deliverable": "上线报告、切换方案",
-      "role": "PM/OP",
-      "duration_w": 1.0,
-      "duration_raw": "1 W",
-      "deps": [
-        "7.5.1"
-      ],
-      "deps_raw": "7.5.1",
-      "status": "todo"
-    },
-    {
-      "id": "8.1.1",
-      "phase": "P8",
-      "wp": "8.1",
-      "wp_name": "运维体系",
-      "name": "运维体系与 SLA 建立",
-      "deliverable": "运维手册、SLA、应急预案",
-      "role": "OP",
-      "duration_w": null,
-      "duration_raw": "持续",
-      "deps": [
-        "G7"
-      ],
-      "deps_raw": "G7",
-      "status": "todo"
-    },
-    {
-      "id": "8.1.2",
-      "phase": "P8",
-      "wp": "8.1",
-      "wp_name": "运维体系",
-      "name": "7×24 监控、告警与值班",
-      "deliverable": "监控大屏、值班表",
-      "role": "OP",
-      "duration_w": null,
-      "duration_raw": "持续",
-      "deps": [
-        "8.1.1"
-      ],
-      "deps_raw": "8.1.1",
-      "status": "todo"
-    },
-    {
-      "id": "8.1.3",
-      "phase": "P8",
-      "wp": "8.1",
-      "wp_name": "运维体系",
-      "name": "备份、容灾與恢复演练",
-      "deliverable": "备份策略、演练报告",
-      "role": "OP",
-      "duration_w": null,
-      "duration_raw": "季度",
-      "deps": [
-        "8.1.1"
-      ],
-      "deps_raw": "8.1.1",
-      "status": "todo"
-    },
-    {
-      "id": "8.2.1",
-      "phase": "P8",
-      "wp": "8.2",
       "wp_name": "版本迭代",
       "name": "缺陷修复与版本迭代",
       "deliverable": "迭代版本、变更记录",
@@ -2278,9 +1971,9 @@ var WBS_DATA = {
       "status": "todo"
     },
     {
-      "id": "8.2.2",
-      "phase": "P8",
-      "wp": "8.2",
+      "id": "7.2.2",
+      "phase": "P7",
+      "wp": "7.2",
       "wp_name": "版本迭代",
       "name": "新需求纳入平台能力（能力下沉）",
       "deliverable": "能力评估与下沉记录",
@@ -2292,9 +1985,9 @@ var WBS_DATA = {
       "status": "todo"
     },
     {
-      "id": "8.3.1",
-      "phase": "P8",
-      "wp": "8.3",
+      "id": "7.3.1",
+      "phase": "P7",
+      "wp": "7.3",
       "wp_name": "能力运营",
       "name": "平台能力运营与应用生态扩展",
       "deliverable": "运营报告、新应用接入",
@@ -2302,9 +1995,9 @@ var WBS_DATA = {
       "duration_w": null,
       "duration_raw": "持续",
       "deps": [
-        "8.2.2"
+        "7.2.2"
       ],
-      "deps_raw": "8.2.2",
+      "deps_raw": "7.2.2",
       "status": "todo"
     }
   ]
