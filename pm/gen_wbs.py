@@ -17,14 +17,13 @@ REPO = os.path.dirname(BASE)
 # 依据 WBS 的并行关系描述推算, 总跨度约 78 周(~18 个月), 与"15~18 个月"基线一致。
 SCHEDULE = {
     "P0": (0, 6, False),
-    "P1": (5, 14, False),
+    "P1": (5, 12, False),
     "P2": (8, 15, False),
     "P3": (14, 25, False),
     "P4": (24, 47, True),
-    "P5": (40, 59, True),
-    "P6": (52, 63, True),
-    "P7": (62, 71, True),
-    "P8": (71, 78, False),
+    "P5": (48, 59, True),
+    "P6": (58, 67, True),
+    "P7": (67, 74, False),
 }
 
 # 工作包名称兜底映射(当 markdown 无显式"工作包 X.Y 名称"标题时使用)
@@ -162,7 +161,7 @@ def parse_wbs(doc_path):
 
     # 门禁关联阶段
     gate_phase = {"G0": "P0", "G1": "P1", "G2": "P2", "G3": "P3",
-                  "G4": "P4", "G5": "P5", "G6": "P6", "G7": "P7"}
+                  "G4": "P4", "G5": "P5", "G6": "P6"}
     for g in gates:
         g["phase"] = gate_phase.get(g["id"], "")
 
