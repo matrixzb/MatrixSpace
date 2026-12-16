@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MatrixSpace 项目进度看板</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#1f2329; --sub:#646a73; --line:#e4e6eb;
+  --todo:#9aa1ab; --doing:#3370ff; --done:#34a353; --blocked:#e04a4a;
+  --ok-bg:#eefbf1; --info-bg:#eef3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+header h1{font-size:22px;font-weight:600}
+header .sub{color:var(--sub);margin-top:4px}
+.banner{margin-top:14px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.banner .msg{font-weight:600}
+.banner .hint{color:var(--sub)}
+nav{display:flex;gap:6px;margin:18px 0 14px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--sub);padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.page-intro{color:var(--sub);margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .k{color:var(--sub);font-size:13px}
+.stat .v{font-size:26px;font-weight:600;margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.panel h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar-row .lab{width:170px;flex:none;color:var(--sub)}
+.bar{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.bar-row .num{width:120px;flex:none;color:var(--sub);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--sub);background:var(--card)}
+.chip.ok{border-color:#7cc98f;background:var(--ok-bg);color:#1e7a37}
+.chip.now{border-color:#9dbcf5;background:var(--info-bg);color:#245bdb}
+.gate-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.gate-row:last-child{border-bottom:none}
+.gate-id{flex:none;width:44px;font-weight:600}
+.gate-body{flex:1}
+.gate-crit{color:var(--sub);font-size:13px}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;border:1px solid var(--line);color:var(--sub)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar select,.toolbar input{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;background:var(--card);color:var(--ink)}
+.toolbar .grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
+.btn.primary{background:var(--doing);border-color:var(--doing);color:#fff}
+.kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kcol{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:160px}
+.kcol h4{font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between}
+.kcard{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:10px;margin-bottom:10px;background:#fbfcfd}
+.kcard .tid{font-weight:600;color:var(--doing);font-size:13px}
+.kcard .tname{margin:2px 0 6px}
+.kcard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.kcard .acts button{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--ink)}
+.kcard .acts button:hover{border-color:var(--doing);color:var(--doing)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--sub);font-size:13px;margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.g-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.g-row .lab{width:150px;flex:none;color:var(--sub);font-size:13px}
+.g-track{flex:1;position:relative;height:22px;background:var(--line);border-radius:5px}
+.g-bar{position:absolute;top:3px;bottom:3px;border-radius:4px;overflow:hidden}
+.g-bar i{display:block;height:100%}
+.g-gate{position:absolute;top:6px;width:9px;height:9px;transform:rotate(45deg);background:#f0a020}
+.g-num{width:44px;flex:none;font-size:13px;color:var(--sub);text-align:right}
+.g-ruler{position:relative;height:18px;margin-left:158px;margin-right:52px}
+.g-ruler span{position:absolute;font-size:12px;color:var(--sub);transform:translateX(-50%)}
+details.phase{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--card)}
+details.phase summary{cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.phase summary b{font-size:15px}
+details.phase .inner{padding:0 16px 12px}
+.wp-head{color:var(--sub);font-size:13px;margin:12px 0 6px;font-weight:600}
+.t-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.t-row:last-child{border-bottom:none}
+.t-id{flex:none;width:52px;font-weight:600;color:var(--doing);font-size:13px}
+.t-main{flex:1;min-width:220px}
+.t-meta{color:var(--sub);font-size:13px}
+.help-block{margin-bottom:18px}
+.help-block h3{font-size:15px;margin-bottom:8px}
+.help-block li{margin-left:20px;margin-bottom:6px}
+.kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99;max-width:90%}
+#toast.show{opacity:1}
+footer{color:var(--sub);font-size:12px;margin-top:24px;text-align:center}
+@media (max-width:640px){.bar-row .lab{width:110px}.g-row .lab{width:100px}.g-ruler{margin-left:108px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>MatrixSpace 项目进度看板</h1>
+  <p class="sub">地上地下二三维一体化地理信息基础支撑平台 · 从立项到上线的全流程任务管理</p>
+  <div class="banner" id="banner"></div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="overview" class="on">项目总览</button>
+  <button data-tab="gantt">时间计划</button>
+  <button data-tab="kanban">任务看板</button>
+  <button data-tab="tasks">任务清单</button>
+  <button data-tab="help">使用说明</button>
+</nav>
+
+<section id="page-overview">
+  <p class="page-intro">这一页回答三个问题：项目整体走到哪了？哪些事正被卡住？下一道"关卡"（门禁）是什么？</p>
+  <div class="cards" id="statCards"></div>
+  <div class="panel" id="currentPhasePanel"></div>
+  <div class="panel"><h3>各阶段进度</h3><div id="phaseBars"></div></div>
+  <div class="panel"><h3>大事记（里程碑）</h3><div class="chips" id="milestones"></div></div>
+  <div class="panel"><h3>阶段门禁清单（每个阶段结束前要过的"关卡"）</h3><div id="gates"></div></div>
+</section>
+
+<section id="page-gantt" hidden>
+  <p class="page-intro">这一页看"时间安排"：每件事什么时候干、干多久、哪些环节不能耽误。橙色菱形是门禁关卡。</p>
+  <div class="panel">
+    <div class="g-ruler" id="ganttRuler"></div>
+    <div id="ganttRows"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--done)"></span>已完成部分</span>
+      <span><span class="dot" style="background:var(--doing)"></span>进行中</span>
+      <span><span class="dot" style="background:var(--todo)"></span>还没开始</span>
+      <span><span class="g-gate" style="position:static"></span>门禁关卡</span>
+      <span style="color:#c77c10">橙色描边 = 关键路径：平台先做到能用，5 个应用才能大规模开发</span>
+    </div>
+  </div>
+</section>
+
+<section id="page-kanban" hidden>
+  <p class="page-intro">这一页管"日常推进"：点卡片上的按钮就能改状态。改动先保存在本浏览器，改完请点"导出最新 wbs.json"交回仓库。</p>
+  <div class="toolbar">
+    <select id="kPhase"><option value="">全部阶段</option></select>
+    <input id="kSearch" placeholder="搜任务编号或名称…" style="width:200px">
+    <span class="grow"></span>
+    <button class="btn primary" id="btnExport">导出最新 wbs.json</button>
+    <button class="btn" id="btnReset">清除本地修改</button>
+  </div>
+  <div class="kanban" id="kanban"></div>
+</section>
+
+<section id="page-tasks" hidden>
+  <p class="page-intro">这一页是"完整账本"：全部任务逐项可查——该交付什么、谁来干、干多久、依赖谁。</p>
+  <div class="toolbar">
+    <select id="tPhase"><option value="">全部阶段</option></select>
+    <input id="tSearch" placeholder="搜任务编号或名称…" style="width:220px">
+  </div>
+  <div id="taskTree"></div>
+</section>
+
+<section id="page-help" hidden>
+  <div class="panel">
+    <div class="help-block">
+      <h3>这个看板是干什么的？</h3>
+      <p>MatrixSpace 项目从立项到上线拆成 <b>9 个阶段、上百项任务</b>。这个看板把它们变成一页"进度地图"：打开就知道项目走到哪、什么事被卡住、下一个关卡是什么。<b>不需要联网、不需要安装软件，双击 index.html 就能打开。</b></p>
+    </div>
+    <div class="help-block">
+      <h3>怎么更新进度？（三种方式，任选其一）</h3>
+      <ol style="margin-left:20px">
+        <li><b>在看板上点</b>：打开"任务看板"页，点任务卡片上的"开始做 / 完成 / 卡住"按钮，然后点"导出最新 wbs.json"，把下载的文件发回仓库（或交给 WorkBuddy 代为提交）。</li>
+        <li><b>直接改账本</b>：编辑仓库里的 <span class="kbd">pm/wbs.json</span>，把任务的 <span class="kbd">status</span> 改成 todo / doing / done / blocked，再运行 <span class="kbd">python3 pm/build_dashboard.py</span> 重新生成页面。</li>
+        <li><b>交给 WorkBuddy</b>：直接说"把 4.2.1 多源数据接入标记为进行中"，由助手更新账本并重新生成。</li>
+      </ol>
+    </div>
+    <div class="help-block">
+      <h3>颜色含义</h3>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--todo)"></span>灰色 = 还没开始</span>
+        <span><span class="dot" style="background:var(--doing)"></span>蓝色 = 正在做</span>
+        <span><span class="dot" style="background:var(--done)"></span>绿色 = 已完成</span>
+        <span><span class="dot" style="background:var(--blocked)"></span>红色 = 被卡住（要优先处理）</span>
+      </div>
+    </div>
+    <div class="help-block">
+      <h3>名词小词典</h3>
+      <ul style="margin-left:20px">
+        <li><b>任务清单（WBS）</b>：把项目拆成一件件能分给具体人干的小任务。</li>
+        <li><b>门禁（G0~G7）</b>：阶段结束前的"关卡"，检查项全过了才能进入下一阶段，防止带病推进。</li>
+        <li><b>里程碑（M0~M8）</b>：对外可宣布的大事点，如"平台 Beta 发布"。</li>
+        <li><b>关键路径</b>：不能耽误的主线环节。本项目的主线是"平台先做到能用（G4），5 个应用再大规模开发"。</li>
+        <li><b>工作包</b>：阶段内的一组相关任务，如"数据引擎""渲染引擎"。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer id="footer"></footer>
+</div>
+<div id="toast"></div>
+<script>
+/*__APP_JS__*/
+</script>
+</body>
+</html>
