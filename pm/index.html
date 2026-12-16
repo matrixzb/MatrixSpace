@@ -1,0 +1,2532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MatrixSpace 项目进度看板</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#1f2329; --sub:#646a73; --line:#e4e6eb;
+  --todo:#9aa1ab; --doing:#3370ff; --done:#34a353; --blocked:#e04a4a;
+  --ok-bg:#eefbf1; --info-bg:#eef3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+header h1{font-size:22px;font-weight:600}
+header .sub{color:var(--sub);margin-top:4px}
+.banner{margin-top:14px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.banner .msg{font-weight:600}
+.banner .hint{color:var(--sub)}
+nav{display:flex;gap:6px;margin:18px 0 14px;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--sub);padding:8px 16px;border-radius:999px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.page-intro{color:var(--sub);margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat .k{color:var(--sub);font-size:13px}
+.stat .v{font-size:26px;font-weight:600;margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.panel h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar-row .lab{width:170px;flex:none;color:var(--sub)}
+.bar{flex:1;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px}
+.bar-row .num{width:120px;flex:none;color:var(--sub);font-size:13px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--sub);background:var(--card)}
+.chip.ok{border-color:#7cc98f;background:var(--ok-bg);color:#1e7a37}
+.chip.now{border-color:#9dbcf5;background:var(--info-bg);color:#245bdb}
+.gate-row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.gate-row:last-child{border-bottom:none}
+.gate-id{flex:none;width:44px;font-weight:600}
+.gate-body{flex:1}
+.gate-crit{color:var(--sub);font-size:13px}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 8px;border:1px solid var(--line);color:var(--sub)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.toolbar select,.toolbar input{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:14px;background:var(--card);color:var(--ink)}
+.toolbar .grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px;color:var(--ink)}
+.btn.primary{background:var(--doing);border-color:var(--doing);color:#fff}
+.kanban{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.kcol{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:160px}
+.kcol h4{font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between}
+.kcard{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:10px;margin-bottom:10px;background:#fbfcfd}
+.kcard .tid{font-weight:600;color:var(--doing);font-size:13px}
+.kcard .tname{margin:2px 0 6px}
+.kcard .acts{display:flex;gap:6px;flex-wrap:wrap}
+.kcard .acts button{font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--ink)}
+.kcard .acts button:hover{border-color:var(--doing);color:var(--doing)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--sub);font-size:13px;margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.g-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.g-row .lab{width:150px;flex:none;color:var(--sub);font-size:13px}
+.g-track{flex:1;position:relative;height:22px;background:var(--line);border-radius:5px}
+.g-bar{position:absolute;top:3px;bottom:3px;border-radius:4px;overflow:hidden}
+.g-bar i{display:block;height:100%}
+.g-gate{position:absolute;top:6px;width:9px;height:9px;transform:rotate(45deg);background:#f0a020}
+.g-num{width:44px;flex:none;font-size:13px;color:var(--sub);text-align:right}
+.g-ruler{position:relative;height:18px;margin-left:158px;margin-right:52px}
+.g-ruler span{position:absolute;font-size:12px;color:var(--sub);transform:translateX(-50%)}
+details.phase{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--card)}
+details.phase summary{cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.phase summary b{font-size:15px}
+details.phase .inner{padding:0 16px 12px}
+.wp-head{color:var(--sub);font-size:13px;margin:12px 0 6px;font-weight:600}
+.t-row{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+.t-row:last-child{border-bottom:none}
+.t-id{flex:none;width:52px;font-weight:600;color:var(--doing);font-size:13px}
+.t-main{flex:1;min-width:220px}
+.t-meta{color:var(--sub);font-size:13px}
+.help-block{margin-bottom:18px}
+.help-block h3{font-size:15px;margin-bottom:8px}
+.help-block li{margin-left:20px;margin-bottom:6px}
+.kbd{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99;max-width:90%}
+#toast.show{opacity:1}
+footer{color:var(--sub);font-size:12px;margin-top:24px;text-align:center}
+@media (max-width:640px){.bar-row .lab{width:110px}.g-row .lab{width:100px}.g-ruler{margin-left:108px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>MatrixSpace 项目进度看板</h1>
+  <p class="sub">地上地下二三维一体化地理信息基础支撑平台 · 从立项到上线的全流程任务管理</p>
+  <div class="banner" id="banner"></div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="overview" class="on">项目总览</button>
+  <button data-tab="gantt">时间计划</button>
+  <button data-tab="kanban">任务看板</button>
+  <button data-tab="tasks">任务清单</button>
+  <button data-tab="help">使用说明</button>
+</nav>
+
+<section id="page-overview">
+  <p class="page-intro">这一页回答三个问题：项目整体走到哪了？哪些事正被卡住？下一道"关卡"（门禁）是什么？</p>
+  <div class="cards" id="statCards"></div>
+  <div class="panel" id="currentPhasePanel"></div>
+  <div class="panel"><h3>各阶段进度</h3><div id="phaseBars"></div></div>
+  <div class="panel"><h3>大事记（里程碑）</h3><div class="chips" id="milestones"></div></div>
+  <div class="panel"><h3>阶段门禁清单（每个阶段结束前要过的"关卡"）</h3><div id="gates"></div></div>
+</section>
+
+<section id="page-gantt" hidden>
+  <p class="page-intro">这一页看"时间安排"：每件事什么时候干、干多久、哪些环节不能耽误。橙色菱形是门禁关卡。</p>
+  <div class="panel">
+    <div class="g-ruler" id="ganttRuler"></div>
+    <div id="ganttRows"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--done)"></span>已完成部分</span>
+      <span><span class="dot" style="background:var(--doing)"></span>进行中</span>
+      <span><span class="dot" style="background:var(--todo)"></span>还没开始</span>
+      <span><span class="g-gate" style="position:static"></span>门禁关卡</span>
+      <span style="color:#c77c10">橙色描边 = 关键路径：平台先做到能用，5 个应用才能大规模开发</span>
+    </div>
+  </div>
+</section>
+
+<section id="page-kanban" hidden>
+  <p class="page-intro">这一页管"日常推进"：点卡片上的按钮就能改状态。改动先保存在本浏览器，改完请点"导出最新 wbs.json"交回仓库。</p>
+  <div class="toolbar">
+    <select id="kPhase"><option value="">全部阶段</option></select>
+    <input id="kSearch" placeholder="搜任务编号或名称…" style="width:200px">
+    <span class="grow"></span>
+    <button class="btn primary" id="btnExport">导出最新 wbs.json</button>
+    <button class="btn" id="btnReset">清除本地修改</button>
+  </div>
+  <div class="kanban" id="kanban"></div>
+</section>
+
+<section id="page-tasks" hidden>
+  <p class="page-intro">这一页是"完整账本"：全部任务逐项可查——该交付什么、谁来干、干多久、依赖谁。</p>
+  <div class="toolbar">
+    <select id="tPhase"><option value="">全部阶段</option></select>
+    <input id="tSearch" placeholder="搜任务编号或名称…" style="width:220px">
+  </div>
+  <div id="taskTree"></div>
+</section>
+
+<section id="page-help" hidden>
+  <div class="panel">
+    <div class="help-block">
+      <h3>这个看板是干什么的？</h3>
+      <p>MatrixSpace 项目从立项到上线拆成 <b>9 个阶段、上百项任务</b>。这个看板把它们变成一页"进度地图"：打开就知道项目走到哪、什么事被卡住、下一个关卡是什么。<b>不需要联网、不需要安装软件，双击 index.html 就能打开。</b></p>
+    </div>
+    <div class="help-block">
+      <h3>怎么更新进度？（三种方式，任选其一）</h3>
+      <ol style="margin-left:20px">
+        <li><b>在看板上点</b>：打开"任务看板"页，点任务卡片上的"开始做 / 完成 / 卡住"按钮，然后点"导出最新 wbs.json"，把下载的文件发回仓库（或交给 WorkBuddy 代为提交）。</li>
+        <li><b>直接改账本</b>：编辑仓库里的 <span class="kbd">pm/wbs.json</span>，把任务的 <span class="kbd">status</span> 改成 todo / doing / done / blocked，再运行 <span class="kbd">python3 pm/build_dashboard.py</span> 重新生成页面。</li>
+        <li><b>交给 WorkBuddy</b>：直接说"把 4.2.1 多源数据接入标记为进行中"，由助手更新账本并重新生成。</li>
+      </ol>
+    </div>
+    <div class="help-block">
+      <h3>颜色含义</h3>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--todo)"></span>灰色 = 还没开始</span>
+        <span><span class="dot" style="background:var(--doing)"></span>蓝色 = 正在做</span>
+        <span><span class="dot" style="background:var(--done)"></span>绿色 = 已完成</span>
+        <span><span class="dot" style="background:var(--blocked)"></span>红色 = 被卡住（要优先处理）</span>
+      </div>
+    </div>
+    <div class="help-block">
+      <h3>名词小词典</h3>
+      <ul style="margin-left:20px">
+        <li><b>任务清单（WBS）</b>：把项目拆成一件件能分给具体人干的小任务。</li>
+        <li><b>门禁（G0~G7）</b>：阶段结束前的"关卡"，检查项全过了才能进入下一阶段，防止带病推进。</li>
+        <li><b>里程碑（M0~M8）</b>：对外可宣布的大事点，如"平台 Beta 发布"。</li>
+        <li><b>关键路径</b>：不能耽误的主线环节。本项目的主线是"平台先做到能用（G4），5 个应用再大规模开发"。</li>
+        <li><b>工作包</b>：阶段内的一组相关任务，如"数据引擎""渲染引擎"。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer id="footer"></footer>
+</div>
+<div id="toast"></div>
+<script>
+var WBS_DATA = {
+  "meta": {
+    "project": "MatrixSpace",
+    "title": "地上地下二三维一体化地理信息基础支撑平台",
+    "source": "docs/02-全生命周期任务分解(WBS).md",
+    "generated_by": "gen_wbs.py",
+    "total_tasks": 109,
+    "total_weeks": 78
+  },
+  "phases": [
+    {
+      "id": "P0",
+      "name": "立项",
+      "goal": "明确\"为什么做、做不做\",获得授权与预算",
+      "baseline": "4~6 W",
+      "gate": "G0",
+      "start_week": 0,
+      "end_week": 6,
+      "critical": false
+    },
+    {
+      "id": "P1",
+      "name": "需求调研",
+      "goal": "摸清业务与数据现状,冻结需求基线",
+      "baseline": "8~10 W",
+      "gate": "G1",
+      "start_week": 5,
+      "end_week": 14,
+      "critical": false
+    },
+    {
+      "id": "P2",
+      "name": "产品与技术路线",
+      "goal": "确定技术选型、架构与产品演进路线",
+      "baseline": "6~8 W（与 P1 部分并行）",
+      "gate": "G2",
+      "start_week": 8,
+      "end_week": 15,
+      "critical": false
+    },
+    {
+      "id": "P3",
+      "name": "设计",
+      "goal": "概要/详细/数据/接口/UI/安全设计",
+      "baseline": "10~12 W",
+      "gate": "G3",
+      "start_week": 14,
+      "end_week": 25,
+      "critical": false
+    },
+    {
+      "id": "P4",
+      "name": "基础平台开发",
+      "goal": "交付可复用的平台内核（引擎+服务+能力）",
+      "baseline": "20~24 W",
+      "gate": "G4",
+      "start_week": 24,
+      "end_week": 47,
+      "critical": true
+    },
+    {
+      "id": "P5",
+      "name": "应用系统开发",
+      "goal": "基于平台交付 5 类政务应用",
+      "baseline": "16~20 W（与 P4 后半并行）",
+      "gate": "G5",
+      "start_week": 40,
+      "end_week": 59,
+      "critical": true
+    },
+    {
+      "id": "P6",
+      "name": "测试",
+      "goal": "功能/性能/安全/兼容/验收测试",
+      "baseline": "10~12 W（与 P5 尾段并行）",
+      "gate": "G6",
+      "start_week": 52,
+      "end_week": 63,
+      "critical": true
+    },
+    {
+      "id": "P7",
+      "name": "交付上线",
+      "goal": "数据迁移、部署、培训、试运行、验收",
+      "baseline": "8~10 W",
+      "gate": "G7",
+      "start_week": 62,
+      "end_week": 71,
+      "critical": true
+    },
+    {
+      "id": "P8",
+      "name": "运维与迭代",
+      "goal": "稳定运行、监控、版本迭代、能力下沉",
+      "baseline": "持续",
+      "gate": "季度评审",
+      "start_week": 71,
+      "end_week": 78,
+      "critical": false
+    }
+  ],
+  "wp_names": {
+    "4.1": "开发准备",
+    "4.2": "数据引擎",
+    "4.3": "服务引擎",
+    "4.4": "二三维一体化渲染引擎",
+    "4.5": "平台通用能力",
+    "4.6": "能力开放与平台门户",
+    "4.7": "平台集成测试与 Beta 发布",
+    "5.1": "多规合一系统",
+    "5.2": "自然资源一张图系统",
+    "5.3": "城市地下管线系统",
+    "5.4": "城市建筑物管理系统",
+    "5.5": "运管服平台",
+    "5.6": "应用集成与联调"
+  },
+  "gates": [
+    {
+      "id": "G0",
+      "name": "立项门禁",
+      "criteria": [
+        "立项批复已下达",
+        "预算落实",
+        "PM 与核心架构/数据角色到位",
+        "范围边界书面确认"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P0"
+    },
+    {
+      "id": "G1",
+      "name": "需求门禁",
+      "criteria": [
+        "SRS 通过各委办局业务代表签字确认",
+        "需求基线冻结",
+        "追溯矩阵建立",
+        "优先级/MVP 范围书面确认。变更走 CCB（变更控制委员会）"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P1"
+    },
+    {
+      "id": "G2",
+      "name": "技术门禁",
+      "criteria": [
+        "架构与设计通过专家评审",
+        "开源许可证合规无红线",
+        "PoC 验证二三维融合与海量时空数据可行",
+        "平台能力清单明确（哪些做进平台、哪些留给应用）"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P2"
+    },
+    {
+      "id": "G3",
+      "name": "设计门禁",
+      "criteria": [
+        "六类设计文档评审通过并基线化",
+        "数据库与接口设计冻结",
+        "UI 规范与组件库定稿",
+        "安全方案通过安全团队评审"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P3"
+    },
+    {
+      "id": "G4",
+      "name": "平台门禁",
+      "criteria": [
+        "平台 Beta 通过集成与性能基准测试",
+        "能力开放接口冻结（供应用层开发）",
+        "平台文档齐备"
+      ],
+      "note": "G4 是应用系统大规模开发的起点。",
+      "status": "pending",
+      "phase": "P4"
+    },
+    {
+      "id": "G5",
+      "name": "应用门禁",
+      "criteria": [
+        "5 类应用功能开发完成",
+        "与平台能力（地图服务、空间分析、认证权限、工作流）集成联调通过",
+        "统一门户可用"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P5"
+    },
+    {
+      "id": "G6",
+      "name": "测试门禁",
+      "criteria": [
+        "用例执行率 100%、致命/严重缺陷清零",
+        "性能达标",
+        "等保三级测评通过（或备案完成）",
+        "信创兼容通过",
+        "UAT 通过并签署放行"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P6"
+    },
+    {
+      "id": "G7",
+      "name": "验收门禁",
+      "criteria": [
+        "竣工验收通过",
+        "全套交付物（源码、文档、数据、部署包、授权）移交",
+        "试运行稳定",
+        "正式上线切换完成"
+      ],
+      "note": "",
+      "status": "pending",
+      "phase": "P7"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "立项批复",
+      "criteria": "批复下达、预算落实、团队到位",
+      "time": "T+1M"
+    },
+    {
+      "id": "M1",
+      "name": "需求基线冻结",
+      "criteria": "SRS 签字确认、MVP 范围明确",
+      "time": "T+3M"
+    },
+    {
+      "id": "M2",
+      "name": "技术路线定稿",
+      "criteria": "架构/选型/许可证评审通过、PoC 验证",
+      "time": "T+4M"
+    },
+    {
+      "id": "M3",
+      "name": "设计冻结",
+      "criteria": "六类设计文档评审通过并基线化",
+      "time": "T+6M"
+    },
+    {
+      "id": "M4",
+      "name": "平台 Beta",
+      "criteria": "平台内核可用、能力清单冻结",
+      "time": "T+9M"
+    },
+    {
+      "id": "M5",
+      "name": "应用开发完成",
+      "criteria": "5 类应用功能完成、联调通过",
+      "time": "T+13M"
+    },
+    {
+      "id": "M6",
+      "name": "测试放行",
+      "criteria": "功能/性能/安全/等保/兼容/ UAT 通过",
+      "time": "T+15M"
+    },
+    {
+      "id": "M7",
+      "name": "竣工验收上线",
+      "criteria": "数据迁移、部署、培训、验收完成",
+      "time": "T+17M"
+    },
+    {
+      "id": "M8",
+      "name": "稳定运维",
+      "criteria": "试运行稳定、进入持续迭代",
+      "time": "T+18M"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "0.1.1",
+      "phase": "P0",
+      "wp": "0.1",
+      "wp_name": "背景与可研",
+      "name": "项目背景与痛点梳理",
+      "deliverable": "现状问题清单、建设必要性说明",
+      "role": "PM/PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [],
+      "deps_raw": "—",
+      "status": "done"
+    },
+    {
+      "id": "0.1.2",
+      "phase": "P0",
+      "wp": "0.1",
+      "wp_name": "背景与可研",
+      "name": "可行性研究（技术/经济/法律/运行）",
+      "deliverable": "可行性研究报告",
+      "role": "PM/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "0.1.1"
+      ],
+      "deps_raw": "0.1.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.1.3",
+      "phase": "P0",
+      "wp": "0.1",
+      "wp_name": "背景与可研",
+      "name": "建设范围与边界定义",
+      "deliverable": "项目范围说明书（含\"不做什么\"）",
+      "role": "PM/PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.1.1"
+      ],
+      "deps_raw": "0.1.1",
+      "status": "done"
+    },
+    {
+      "id": "0.2.1",
+      "phase": "P0",
+      "wp": "0.2",
+      "wp_name": "预算与立项",
+      "name": "投资估算与资金来源",
+      "deliverable": "预算书、分年度资金计划",
+      "role": "PM",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "0.1.2"
+      ],
+      "deps_raw": "0.1.2",
+      "status": "doing"
+    },
+    {
+      "id": "0.2.2",
+      "phase": "P0",
+      "wp": "0.2",
+      "wp_name": "预算与立项",
+      "name": "立项申报材料编制",
+      "deliverable": "立项申请书、项目建议书",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.2.1"
+      ],
+      "deps_raw": "0.2.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.2.3",
+      "phase": "P0",
+      "wp": "0.2",
+      "wp_name": "预算与立项",
+      "name": "立项评审与批复",
+      "deliverable": "立项批复文件",
+      "role": "PM",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "0.2.2"
+      ],
+      "deps_raw": "0.2.2",
+      "status": "doing"
+    },
+    {
+      "id": "0.3.1",
+      "phase": "P0",
+      "wp": "0.3",
+      "wp_name": "团队与章程",
+      "name": "组建核心团队与 RACI",
+      "deliverable": "组织架构、RACI 责任矩阵",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.2.3"
+      ],
+      "deps_raw": "0.2.3",
+      "status": "doing"
+    },
+    {
+      "id": "0.3.2",
+      "phase": "P0",
+      "wp": "0.3",
+      "wp_name": "团队与章程",
+      "name": "制定项目章程与沟通机制",
+      "deliverable": "项目章程、沟通/例会制度",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.3.1"
+      ],
+      "deps_raw": "0.3.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.3.3",
+      "phase": "P0",
+      "wp": "0.3",
+      "wp_name": "团队与章程",
+      "name": "初步风险登记册",
+      "deliverable": "风险登记册 v1",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.3.1"
+      ],
+      "deps_raw": "0.3.1",
+      "status": "doing"
+    },
+    {
+      "id": "1.1.1",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "制定调研计划与提纲",
+      "deliverable": "调研计划、访谈提纲、问卷",
+      "role": "PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "G0"
+      ],
+      "deps_raw": "G0",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.2",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "多规合一业务需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.3",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "自然资源一张图需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.4",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "地下管线系统需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.5",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "建筑物管理系统需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.1.6",
+      "phase": "P1",
+      "wp": "1.1",
+      "wp_name": "业务需求调研",
+      "name": "运管服平台需求调研",
+      "deliverable": "业务流程图、需求条目",
+      "role": "PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.2.1",
+      "phase": "P1",
+      "wp": "1.2",
+      "wp_name": "数据现状普查",
+      "name": "数据现状普查（横纵盘点）",
+      "deliverable": "数据资源目录、数据底账",
+      "role": "DA/DE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "1.1.1"
+      ],
+      "deps_raw": "1.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.2.2",
+      "phase": "P1",
+      "wp": "1.2",
+      "wp_name": "数据现状普查",
+      "name": "数据标准与坐标系统梳理",
+      "deliverable": "坐标系/高程基准清单、数据标准现状",
+      "role": "DA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.2.1"
+      ],
+      "deps_raw": "1.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.2.3",
+      "phase": "P1",
+      "wp": "1.2",
+      "wp_name": "数据现状普查",
+      "name": "存量系统接口与集成调研",
+      "deliverable": "现有系统清单、接口清单",
+      "role": "SA/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "1.1.x",
+      "status": "todo"
+    },
+    {
+      "id": "1.3.1",
+      "phase": "P1",
+      "wp": "1.3",
+      "wp_name": "需求规格",
+      "name": "WRITE 需求规格说明书（SRS）",
+      "deliverable": "SRS（功能+非功能+接口）",
+      "role": "PO",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "1.1.x/1.2.x",
+      "status": "todo"
+    },
+    {
+      "id": "1.3.2",
+      "phase": "P1",
+      "wp": "1.3",
+      "wp_name": "需求规格",
+      "name": "需求追溯矩阵",
+      "deliverable": "需求-来源-用例-测试用例追溯表",
+      "role": "PO/QA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "1.3.1"
+      ],
+      "deps_raw": "1.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.3.3",
+      "phase": "P1",
+      "wp": "1.3",
+      "wp_name": "需求规格",
+      "name": "需求优先级与 MVP 划分",
+      "deliverable": "MoSCoW 优先级清单、MVP 范围",
+      "role": "PO/PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "1.3.1"
+      ],
+      "deps_raw": "1.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "1.4.1",
+      "phase": "P1",
+      "wp": "1.4",
+      "wp_name": "评审与基线",
+      "name": "需求评审与基线冻结",
+      "deliverable": "评审纪要、需求基线 v1.0",
+      "role": "全体/BR",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [],
+      "deps_raw": "1.3.x",
+      "status": "todo"
+    },
+    {
+      "id": "2.1.1",
+      "phase": "P2",
+      "wp": "2.1",
+      "wp_name": "技术调研与 PoC",
+      "name": "开源组件调研与许可证评估",
+      "deliverable": "开源选型报告、许可证合规清单",
+      "role": "SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "0.1.2"
+      ],
+      "deps_raw": "0.1.2",
+      "status": "todo"
+    },
+    {
+      "id": "2.1.2",
+      "phase": "P2",
+      "wp": "2.1",
+      "wp_name": "技术调研与 PoC",
+      "name": "二三维一体化技术路线验证（PoC）",
+      "deliverable": "Cesium+MapLibre 融合 PoC",
+      "role": "SA/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "2.1.1"
+      ],
+      "deps_raw": "2.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "2.1.3",
+      "phase": "P2",
+      "wp": "2.1",
+      "wp_name": "技术调研与 PoC",
+      "name": "时空数据存储方案验证（PoC）",
+      "deliverable": "PostGIS+3D Tiles 存储 PoC",
+      "role": "DA/DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "2.1.1"
+      ],
+      "deps_raw": "2.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "2.2.1",
+      "phase": "P2",
+      "wp": "2.2",
+      "wp_name": "总体架构",
+      "name": "总体架构设计",
+      "deliverable": "总体架构图、分层架构说明",
+      "role": "SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "2.1.2",
+        "2.1.3"
+      ],
+      "deps_raw": "2.1.2/2.1.3",
+      "status": "todo"
+    },
+    {
+      "id": "2.2.2",
+      "phase": "P2",
+      "wp": "2.2",
+      "wp_name": "总体架构",
+      "name": "平台能力清单与边界定义",
+      "deliverable": "平台能力目录（能力下沉清单）",
+      "role": "SA/PO",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "2.2.1"
+      ],
+      "deps_raw": "2.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "2.2.3",
+      "phase": "P2",
+      "wp": "2.2",
+      "wp_name": "总体架构",
+      "name": "应用系统共建/复用策略",
+      "deliverable": "平台-应用职责边界说明",
+      "role": "SA/PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "2.2.2"
+      ],
+      "deps_raw": "2.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "2.3.1",
+      "phase": "P2",
+      "wp": "2.3",
+      "wp_name": "产品路线",
+      "name": "产品路线图（Roadmap）",
+      "deliverable": "分阶段产品演进路线图",
+      "role": "PO/PM",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.3.3"
+      ],
+      "deps_raw": "1.3.3/2.2.x",
+      "status": "todo"
+    },
+    {
+      "id": "2.3.2",
+      "phase": "P2",
+      "wp": "2.3",
+      "wp_name": "产品路线",
+      "name": "版本节奏与发布策略",
+      "deliverable": "版本计划、语义化版本规范",
+      "role": "PM/SA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "2.3.1"
+      ],
+      "deps_raw": "2.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "2.4.1",
+      "phase": "P2",
+      "wp": "2.4",
+      "wp_name": "路线评审",
+      "name": "架构与技术路线评审",
+      "deliverable": "评审纪要、技术路线定稿",
+      "role": "专家委员会",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [],
+      "deps_raw": "2.2.x/2.3.x",
+      "status": "todo"
+    },
+    {
+      "id": "3.1.1",
+      "phase": "P3",
+      "wp": "3.1",
+      "wp_name": "软件设计",
+      "name": "概要设计（系统/模块/部署架构）",
+      "deliverable": "概要设计说明书",
+      "role": "SA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G2"
+      ],
+      "deps_raw": "G2",
+      "status": "todo"
+    },
+    {
+      "id": "3.1.2",
+      "phase": "P3",
+      "wp": "3.1",
+      "wp_name": "软件设计",
+      "name": "详细设计（核心模块）",
+      "deliverable": "详细设计说明书（含类/时序图）",
+      "role": "SA/BE/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "3.1.1"
+      ],
+      "deps_raw": "3.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.2.1",
+      "phase": "P3",
+      "wp": "3.2",
+      "wp_name": "数据设计",
+      "name": "数据库设计（矢量/栅格/模型/时空）",
+      "deliverable": "数据库设计说明书、ER 图、字典",
+      "role": "DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "1.2.2",
+        "2.2.1"
+      ],
+      "deps_raw": "1.2.2/2.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.2.2",
+      "phase": "P3",
+      "wp": "3.2",
+      "wp_name": "数据设计",
+      "name": "数据模型与切片方案设计",
+      "deliverable": "3D Tiles/瓦片/LOD 方案",
+      "role": "DA/DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.2.1"
+      ],
+      "deps_raw": "3.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.2.3",
+      "phase": "P3",
+      "wp": "3.2",
+      "wp_name": "数据设计",
+      "name": "数据治理与 ETL 设计",
+      "deliverable": "数据清洗/转换/入库流程设计",
+      "role": "DE/DA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.2.1"
+      ],
+      "deps_raw": "3.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.3.1",
+      "phase": "P3",
+      "wp": "3.3",
+      "wp_name": "接口设计",
+      "name": "接口与集成设计（OGC+业务 API）",
+      "deliverable": "接口规范、API 文档（OpenAPI）",
+      "role": "SA/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.1.2"
+      ],
+      "deps_raw": "3.1.2",
+      "status": "todo"
+    },
+    {
+      "id": "3.3.2",
+      "phase": "P3",
+      "wp": "3.3",
+      "wp_name": "接口设计",
+      "name": "平台能力开放规范（SDK/API 契约）",
+      "deliverable": "开发者接口规范、SDK 设计",
+      "role": "SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "2.2.2",
+        "3.3.1"
+      ],
+      "deps_raw": "2.2.2/3.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.4.1",
+      "phase": "P3",
+      "wp": "3.4",
+      "wp_name": "UI/UX",
+      "name": "UI/UX 设计（5 应用+平台门户）",
+      "deliverable": "原型、视觉规范、组件库",
+      "role": "UI",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "1.3.1"
+      ],
+      "deps_raw": "1.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.5.1",
+      "phase": "P3",
+      "wp": "3.5",
+      "wp_name": "安全设计",
+      "name": "安全方案设计（等保/国密/权限）",
+      "deliverable": "安全设计方案、权限模型",
+      "role": "SEC/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.1.1"
+      ],
+      "deps_raw": "3.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.6.1",
+      "phase": "P3",
+      "wp": "3.6",
+      "wp_name": "部署方案",
+      "name": "部署与信创适配方案设计",
+      "deliverable": "部署架构、信创适配清单",
+      "role": "OP/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.1.1"
+      ],
+      "deps_raw": "3.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "3.7.1",
+      "phase": "P3",
+      "wp": "3.7",
+      "wp_name": "设计评审",
+      "name": "设计评审",
+      "deliverable": "评审纪要、设计基线 v1.0",
+      "role": "全体",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [],
+      "deps_raw": "3.1~3.6",
+      "status": "todo"
+    },
+    {
+      "id": "4.1.1",
+      "phase": "P4",
+      "wp": "4.1",
+      "wp_name": "开发准备",
+      "name": "代码仓库与分支策略初始化",
+      "deliverable": "仓库、分支保护、CODEOWNERS",
+      "role": "SA/OP",
+      "duration_w": 0.5,
+      "duration_raw": "0.5 W",
+      "deps": [
+        "G3"
+      ],
+      "deps_raw": "G3",
+      "status": "todo"
+    },
+    {
+      "id": "4.1.2",
+      "phase": "P4",
+      "wp": "4.1",
+      "wp_name": "开发准备",
+      "name": "研发环境与 DevOps 流水线",
+      "deliverable": "CI/CD、制品库、环境（dev/sit/uat）",
+      "role": "OP",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.1.1"
+      ],
+      "deps_raw": "4.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.1.3",
+      "phase": "P4",
+      "wp": "4.1",
+      "wp_name": "开发准备",
+      "name": "编码规范、脚手架与组件库初始化",
+      "deliverable": "规范文档、工程脚手架",
+      "role": "SA/FE/BE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.1.1"
+      ],
+      "deps_raw": "4.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.1",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "多源数据接入（矢量/影像/DEM/点云/BIM/管线）",
+      "deliverable": "数据接入模块",
+      "role": "DE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [],
+      "deps_raw": "4.1.x",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.2",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "坐标转换与统一（CGCS2000/地方坐标）",
+      "deliverable": "坐标转换服务",
+      "role": "DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.2.1"
+      ],
+      "deps_raw": "4.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.3",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "数据清洗/质检/入库流水线",
+      "deliverable": "ETL 与质检模块",
+      "role": "DE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.2.1"
+      ],
+      "deps_raw": "4.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.4",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "时空数据存储与索引（PostGIS/对象存储）",
+      "deliverable": "存储服务、索引策略",
+      "role": "DE/DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "3.2.1"
+      ],
+      "deps_raw": "3.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.2.5",
+      "phase": "P4",
+      "wp": "4.2",
+      "wp_name": "数据引擎",
+      "name": "3D Tiles/瓦片自动化切片管线",
+      "deliverable": "切片服务、LOD 调度",
+      "role": "DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "3.2.2"
+      ],
+      "deps_raw": "3.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.3.1",
+      "phase": "P4",
+      "wp": "4.3",
+      "wp_name": "服务引擎",
+      "name": "OGC 服务发布（WMS/WMTS/WFS/WCS/3D Tiles）",
+      "deliverable": "地图服务引擎",
+      "role": "BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.2.4"
+      ],
+      "deps_raw": "4.2.4",
+      "status": "todo"
+    },
+    {
+      "id": "4.3.2",
+      "phase": "P4",
+      "wp": "4.3",
+      "wp_name": "服务引擎",
+      "name": "空间分析服务（叠加/缓冲/路径/可视域/开挖分析）",
+      "deliverable": "空间分析引擎",
+      "role": "BE/DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.2.4"
+      ],
+      "deps_raw": "4.2.4",
+      "status": "todo"
+    },
+    {
+      "id": "4.3.3",
+      "phase": "P4",
+      "wp": "4.3",
+      "wp_name": "服务引擎",
+      "name": "时空查询与统计服务",
+      "deliverable": "时空数据服务",
+      "role": "BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.2.4"
+      ],
+      "deps_raw": "4.2.4",
+      "status": "todo"
+    },
+    {
+      "id": "4.3.4",
+      "phase": "P4",
+      "wp": "4.3",
+      "wp_name": "服务引擎",
+      "name": "服务网关、缓存与性能调优",
+      "deliverable": "网关配置、缓存策略",
+      "role": "BE/OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.3.1"
+      ],
+      "deps_raw": "4.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.1",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "三维地球底座（CesiumJS）封装",
+      "deliverable": "三维引擎组件",
+      "role": "FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "4.1.3"
+      ],
+      "deps_raw": "4.1.3",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.2",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "二维地图引擎（MapLibre GL）封装",
+      "deliverable": "二维引擎组件",
+      "role": "FE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.1.3"
+      ],
+      "deps_raw": "4.1.3",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.3",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "二三维联动与场景切换",
+      "deliverable": "联动控制模块",
+      "role": "FE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.4.1",
+        "4.4.2"
+      ],
+      "deps_raw": "4.4.1/4.4.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.4",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "地下管线/建筑物三维可视化（BIM+GIS 融合）",
+      "deliverable": "专题渲染模块",
+      "role": "FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "3.2.2",
+        "4.4.1"
+      ],
+      "deps_raw": "4.4.1/3.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.4.5",
+      "phase": "P4",
+      "wp": "4.4",
+      "wp_name": "二三维一体化渲染引擎",
+      "name": "通用地图组件库（图层/标绘/量测/剖分）",
+      "deliverable": "组件库、示例",
+      "role": "FE/UI",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.4.3"
+      ],
+      "deps_raw": "4.4.3",
+      "status": "todo"
+    },
+    {
+      "id": "4.5.1",
+      "phase": "P4",
+      "wp": "4.5",
+      "wp_name": "平台通用能力",
+      "name": "统一认证与单点登录（SSO/OAuth2/国密）",
+      "deliverable": "认证中心",
+      "role": "BE/SEC",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "4.1.x",
+      "status": "todo"
+    },
+    {
+      "id": "4.5.2",
+      "phase": "P4",
+      "wp": "4.5",
+      "wp_name": "平台通用能力",
+      "name": "统一权限/组织/角色管理（RBAC+数据权限）",
+      "deliverable": "权限中心",
+      "role": "BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.5.1"
+      ],
+      "deps_raw": "4.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.5.3",
+      "phase": "P4",
+      "wp": "4.5",
+      "wp_name": "平台通用能力",
+      "name": "工作流与消息引擎",
+      "deliverable": "流程/消息服务",
+      "role": "BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "4.1.x",
+      "status": "todo"
+    },
+    {
+      "id": "4.5.4",
+      "phase": "P4",
+      "wp": "4.5",
+      "wp_name": "平台通用能力",
+      "name": "统一日志、监控与审计",
+      "deliverable": "运维监控模块",
+      "role": "OP/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.1.2"
+      ],
+      "deps_raw": "4.1.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.6.1",
+      "phase": "P4",
+      "wp": "4.6",
+      "wp_name": "能力开放与平台门户",
+      "name": "开放 API 网关与 SDK（JS/Java）",
+      "deliverable": "API 网关、SDK 包",
+      "role": "BE/SA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "4.5.2"
+      ],
+      "deps_raw": "4.3.x/4.5.2",
+      "status": "todo"
+    },
+    {
+      "id": "4.6.2",
+      "phase": "P4",
+      "wp": "4.6",
+      "wp_name": "能力开放与平台门户",
+      "name": "开发者门户与文档",
+      "deliverable": "门户站点、API 文档",
+      "role": "PO/FE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.6.1"
+      ],
+      "deps_raw": "4.6.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.6.3",
+      "phase": "P4",
+      "wp": "4.6",
+      "wp_name": "能力开放与平台门户",
+      "name": "平台管理控制台",
+      "deliverable": "控制台",
+      "role": "FE/BE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "4.5.x",
+      "status": "todo"
+    },
+    {
+      "id": "4.7.1",
+      "phase": "P4",
+      "wp": "4.7",
+      "wp_name": "平台集成测试与 Beta 发布",
+      "name": "平台集成测试",
+      "deliverable": "集成测试报告",
+      "role": "QA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "4.2~4.6",
+      "status": "todo"
+    },
+    {
+      "id": "4.7.2",
+      "phase": "P4",
+      "wp": "4.7",
+      "wp_name": "平台集成测试与 Beta 发布",
+      "name": "平台性能基准测试（并发/加载/渲染）",
+      "deliverable": "性能基线报告",
+      "role": "QA/OP",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.7.1"
+      ],
+      "deps_raw": "4.7.1",
+      "status": "todo"
+    },
+    {
+      "id": "4.7.3",
+      "phase": "P4",
+      "wp": "4.7",
+      "wp_name": "平台集成测试与 Beta 发布",
+      "name": "平台 Beta 发布与能力清单冻结",
+      "deliverable": "Beta 版本、能力基线清单",
+      "role": "PM/SA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.7.1"
+      ],
+      "deps_raw": "4.7.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.1.1",
+      "phase": "P5",
+      "wp": "5.1",
+      "wp_name": "多规合一系统",
+      "name": "规划数据整合与\"多规\"差异分析模型",
+      "deliverable": "数据模型、差异分析模块",
+      "role": "DE/BE",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "3.3.2",
+        "G4"
+      ],
+      "deps_raw": "G4/3.3.2",
+      "status": "todo"
+    },
+    {
+      "id": "5.1.2",
+      "phase": "P5",
+      "wp": "5.1",
+      "wp_name": "多规合一系统",
+      "name": "规划\"一张底图\"与叠加比对",
+      "deliverable": "比对功能",
+      "role": "FE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.1.1"
+      ],
+      "deps_raw": "5.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.1.3",
+      "phase": "P5",
+      "wp": "5.1",
+      "wp_name": "多规合一系统",
+      "name": "规划辅助编制与合规检测",
+      "deliverable": "编制/检测模块",
+      "role": "BE/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.1.1"
+      ],
+      "deps_raw": "5.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.2.1",
+      "phase": "P5",
+      "wp": "5.2",
+      "wp_name": "自然资源一张图系统",
+      "name": "自然资源专题数据图层体系",
+      "deliverable": "图层目录、专题图层",
+      "role": "DE/DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G4"
+      ],
+      "deps_raw": "G4",
+      "status": "todo"
+    },
+    {
+      "id": "5.2.2",
+      "phase": "P5",
+      "wp": "5.2",
+      "wp_name": "自然资源一张图系统",
+      "name": "二三维一张图浏览与查询统计",
+      "deliverable": "浏览/查询模块",
+      "role": "FE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.2.1"
+      ],
+      "deps_raw": "5.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.2.3",
+      "phase": "P5",
+      "wp": "5.2",
+      "wp_name": "自然资源一张图系统",
+      "name": "自然资源监测与态势分析",
+      "deliverable": "监测分析模块",
+      "role": "BE/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.2.1"
+      ],
+      "deps_raw": "5.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.3.1",
+      "phase": "P5",
+      "wp": "5.3",
+      "wp_name": "城市地下管线系统",
+      "name": "管线数据建模与三维管线入库",
+      "deliverable": "管线模型、入库管线库",
+      "role": "DE/DA",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "3.2.2",
+        "G4"
+      ],
+      "deps_raw": "G4/3.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "5.3.2",
+      "phase": "P5",
+      "wp": "5.3",
+      "wp_name": "城市地下管线系统",
+      "name": "三维管线浏览、剖分与开挖分析",
+      "deliverable": "管线可视化与分析模块",
+      "role": "FE/BE",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "4.4.4",
+        "5.3.1"
+      ],
+      "deps_raw": "5.3.1/4.4.4",
+      "status": "todo"
+    },
+    {
+      "id": "5.3.3",
+      "phase": "P5",
+      "wp": "5.3",
+      "wp_name": "城市地下管线系统",
+      "name": "管线隐患排查与事故模拟",
+      "deliverable": "隐患/模拟模块",
+      "role": "BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.3.1"
+      ],
+      "deps_raw": "5.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.4.1",
+      "phase": "P5",
+      "wp": "5.4",
+      "wp_name": "城市建筑物管理系统",
+      "name": "建筑物三维模型（倾斜/BIM）接入与管理",
+      "deliverable": "建筑模型库、管理模块",
+      "role": "DE/BE",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "4.4.4",
+        "G4"
+      ],
+      "deps_raw": "G4/4.4.4",
+      "status": "todo"
+    },
+    {
+      "id": "5.4.2",
+      "phase": "P5",
+      "wp": "5.4",
+      "wp_name": "城市建筑物管理系统",
+      "name": "建筑物属性管理与查询统计",
+      "deliverable": "属性管理模块",
+      "role": "FE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.4.1"
+      ],
+      "deps_raw": "5.4.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.4.3",
+      "phase": "P5",
+      "wp": "5.4",
+      "wp_name": "城市建筑物管理系统",
+      "name": "建筑物变化监测与实景应用",
+      "deliverable": "变化监测模块",
+      "role": "BE/FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.4.1"
+      ],
+      "deps_raw": "5.4.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.5.1",
+      "phase": "P5",
+      "wp": "5.5",
+      "wp_name": "运管服平台",
+      "name": "城市运行态势\"一屏统览\"",
+      "deliverable": "大屏/驾驶舱",
+      "role": "FE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G4"
+      ],
+      "deps_raw": "G4",
+      "status": "todo"
+    },
+    {
+      "id": "5.5.2",
+      "phase": "P5",
+      "wp": "5.5",
+      "wp_name": "运管服平台",
+      "name": "跨部门事件联动与工单闭环",
+      "deliverable": "事件/工单模块",
+      "role": "BE/FE",
+      "duration_w": 4.0,
+      "duration_raw": "4 W",
+      "deps": [
+        "4.5.3"
+      ],
+      "deps_raw": "4.5.3",
+      "status": "todo"
+    },
+    {
+      "id": "5.5.3",
+      "phase": "P5",
+      "wp": "5.5",
+      "wp_name": "运管服平台",
+      "name": "移动端/和业务系统对接",
+      "deliverable": "移动端、集成模块",
+      "role": "FE/BE",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "5.5.1"
+      ],
+      "deps_raw": "5.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "5.6.1",
+      "phase": "P5",
+      "wp": "5.6",
+      "wp_name": "应用集成与联调",
+      "name": "5 应用与平台能力集成联调",
+      "deliverable": "联调记录",
+      "role": "全体",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "5.1~5.5",
+      "status": "todo"
+    },
+    {
+      "id": "5.6.2",
+      "phase": "P5",
+      "wp": "5.6",
+      "wp_name": "应用集成与联调",
+      "name": "统一门户与单点登录集成",
+      "deliverable": "门户集成版本",
+      "role": "FE/BE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "4.5.1",
+        "5.6.1"
+      ],
+      "deps_raw": "5.6.1/4.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.1.1",
+      "phase": "P6",
+      "wp": "6.1",
+      "wp_name": "测试计划",
+      "name": "测试计划与用例设计",
+      "deliverable": "测试计划、测试用例库",
+      "role": "QA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "1.3.2",
+        "G3"
+      ],
+      "deps_raw": "G3/1.3.2",
+      "status": "todo"
+    },
+    {
+      "id": "6.2.1",
+      "phase": "P6",
+      "wp": "6.2",
+      "wp_name": "单元与接口测试",
+      "name": "单元与接口测试",
+      "deliverable": "单元测试报告、接口测试报告",
+      "role": "QA/开发",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [],
+      "deps_raw": "4.x/5.x",
+      "status": "todo"
+    },
+    {
+      "id": "6.3.1",
+      "phase": "P6",
+      "wp": "6.3",
+      "wp_name": "系统集成测试",
+      "name": "系统集成测试（含二三维/跨应用）",
+      "deliverable": "集成测试报告",
+      "role": "QA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G5"
+      ],
+      "deps_raw": "G5",
+      "status": "todo"
+    },
+    {
+      "id": "6.4.1",
+      "phase": "P6",
+      "wp": "6.4",
+      "wp_name": "性能与压力",
+      "name": "性能与压力测试（大数据量/高并发/渲染帧率）",
+      "deliverable": "性能测试报告",
+      "role": "QA/OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.3.1"
+      ],
+      "deps_raw": "6.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.5.1",
+      "phase": "P6",
+      "wp": "6.5",
+      "wp_name": "安全与等保",
+      "name": "安全测试与渗透测试",
+      "deliverable": "安全测试报告",
+      "role": "SEC",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.3.1"
+      ],
+      "deps_raw": "6.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.5.2",
+      "phase": "P6",
+      "wp": "6.5",
+      "wp_name": "安全与等保",
+      "name": "等保三级测评与整改",
+      "deliverable": "测评报告、整改记录",
+      "role": "SEC/OP",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "6.5.1"
+      ],
+      "deps_raw": "6.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.6.1",
+      "phase": "P6",
+      "wp": "6.6",
+      "wp_name": "信创兼容",
+      "name": "信创/兼容性测试（国产 OS/CPU/DB/浏览器）",
+      "deliverable": "兼容性测试报告",
+      "role": "QA/OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.3.1"
+      ],
+      "deps_raw": "6.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.7.1",
+      "phase": "P6",
+      "wp": "6.7",
+      "wp_name": "验收 UAT",
+      "name": "用户验收测试（UAT）支持",
+      "deliverable": "UAT 记录、问题清单",
+      "role": "QA/PO/BR",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "6.3.1"
+      ],
+      "deps_raw": "6.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "6.8.1",
+      "phase": "P6",
+      "wp": "6.8",
+      "wp_name": "回归收敛",
+      "name": "缺陷收敛与回归测试",
+      "deliverable": "回归测试报告、放行建议",
+      "role": "QA",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [],
+      "deps_raw": "6.2~6.7",
+      "status": "todo"
+    },
+    {
+      "id": "7.1.1",
+      "phase": "P7",
+      "wp": "7.1",
+      "wp_name": "数据迁移",
+      "name": "数据迁移与入库（存量数据割接）",
+      "deliverable": "数据迁移报告、校验报告",
+      "role": "DE/DA",
+      "duration_w": 3.0,
+      "duration_raw": "3 W",
+      "deps": [
+        "G6"
+      ],
+      "deps_raw": "G6",
+      "status": "todo"
+    },
+    {
+      "id": "7.1.2",
+      "phase": "P7",
+      "wp": "7.1",
+      "wp_name": "数据迁移",
+      "name": "数据质量复核与底图校验",
+      "deliverable": "数据质检报告",
+      "role": "DE",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "7.1.1"
+      ],
+      "deps_raw": "7.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.2.1",
+      "phase": "P7",
+      "wp": "7.2",
+      "wp_name": "部署初始化",
+      "name": "生产环境部署（政务云/信创）",
+      "deliverable": "部署方案、部署记录",
+      "role": "OP",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "G6"
+      ],
+      "deps_raw": "G6",
+      "status": "todo"
+    },
+    {
+      "id": "7.2.2",
+      "phase": "P7",
+      "wp": "7.2",
+      "wp_name": "部署初始化",
+      "name": "系统配置、参数初始化与联通测试",
+      "deliverable": "初始化清单、联通记录",
+      "role": "OP/BE",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "7.2.1"
+      ],
+      "deps_raw": "7.2.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.3.1",
+      "phase": "P7",
+      "wp": "7.3",
+      "wp_name": "培训",
+      "name": "用户培训（管理员+业务操作员）",
+      "deliverable": "培训材料、签到与考核记录",
+      "role": "PO/UI",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "7.2.2"
+      ],
+      "deps_raw": "7.2.2",
+      "status": "todo"
+    },
+    {
+      "id": "7.4.1",
+      "phase": "P7",
+      "wp": "7.4",
+      "wp_name": "试运行",
+      "name": "试运行与保障",
+      "deliverable": "试运行报告、问题跟踪",
+      "role": "全体",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "7.3.1"
+      ],
+      "deps_raw": "7.3.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.5.1",
+      "phase": "P7",
+      "wp": "7.5",
+      "wp_name": "验收",
+      "name": "竣工材料与验收",
+      "deliverable": "验收报告、竣工文档全套",
+      "role": "PM",
+      "duration_w": 2.0,
+      "duration_raw": "2 W",
+      "deps": [
+        "7.4.1"
+      ],
+      "deps_raw": "7.4.1",
+      "status": "todo"
+    },
+    {
+      "id": "7.6.1",
+      "phase": "P7",
+      "wp": "7.6",
+      "wp_name": "上线",
+      "name": "正式上线与切换",
+      "deliverable": "上线报告、切换方案",
+      "role": "PM/OP",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "7.5.1"
+      ],
+      "deps_raw": "7.5.1",
+      "status": "todo"
+    },
+    {
+      "id": "8.1.1",
+      "phase": "P8",
+      "wp": "8.1",
+      "wp_name": "运维体系",
+      "name": "运维体系与 SLA 建立",
+      "deliverable": "运维手册、SLA、应急预案",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "持续",
+      "deps": [
+        "G7"
+      ],
+      "deps_raw": "G7",
+      "status": "todo"
+    },
+    {
+      "id": "8.1.2",
+      "phase": "P8",
+      "wp": "8.1",
+      "wp_name": "运维体系",
+      "name": "7×24 监控、告警与值班",
+      "deliverable": "监控大屏、值班表",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "持续",
+      "deps": [
+        "8.1.1"
+      ],
+      "deps_raw": "8.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "8.1.3",
+      "phase": "P8",
+      "wp": "8.1",
+      "wp_name": "运维体系",
+      "name": "备份、容灾與恢复演练",
+      "deliverable": "备份策略、演练报告",
+      "role": "OP",
+      "duration_w": null,
+      "duration_raw": "季度",
+      "deps": [
+        "8.1.1"
+      ],
+      "deps_raw": "8.1.1",
+      "status": "todo"
+    },
+    {
+      "id": "8.2.1",
+      "phase": "P8",
+      "wp": "8.2",
+      "wp_name": "版本迭代",
+      "name": "缺陷修复与版本迭代",
+      "deliverable": "迭代版本、变更记录",
+      "role": "全体",
+      "duration_w": null,
+      "duration_raw": "双周/月",
+      "deps": [],
+      "deps_raw": "持续",
+      "status": "todo"
+    },
+    {
+      "id": "8.2.2",
+      "phase": "P8",
+      "wp": "8.2",
+      "wp_name": "版本迭代",
+      "name": "新需求纳入平台能力（能力下沉）",
+      "deliverable": "能力评估与下沉记录",
+      "role": "SA/PO",
+      "duration_w": null,
+      "duration_raw": "季度",
+      "deps": [],
+      "deps_raw": "持续",
+      "status": "todo"
+    },
+    {
+      "id": "8.3.1",
+      "phase": "P8",
+      "wp": "8.3",
+      "wp_name": "能力运营",
+      "name": "平台能力运营与应用生态扩展",
+      "deliverable": "运营报告、新应用接入",
+      "role": "PO/SA",
+      "duration_w": null,
+      "duration_raw": "持续",
+      "deps": [
+        "8.2.2"
+      ],
+      "deps_raw": "8.2.2",
+      "status": "todo"
+    }
+  ]
+};
+/* MatrixSpace 项目进度看板 · 前端逻辑
+ * 无外部依赖、纯原生 JS，可离线双击打开。
+ * 数据来源: 构建时注入的 WBS_DATA; 本地改动存 localStorage, 可导出回 wbs.json。
+ */
+(function () {
+  "use strict";
+
+  var LS_KEY = "matrixspace_pm_status_v1";
+  var STATUS_NAME = { todo: "未开始", doing: "进行中", done: "已完成", blocked: "被卡住" };
+  var STATUS_COLOR = { todo: "var(--todo)", doing: "var(--doing)", done: "var(--done)", blocked: "var(--blocked)" };
+  var COLS = [
+    { key: "todo", title: "未开始" },
+    { key: "doing", title: "进行中" },
+    { key: "blocked", title: "被卡住" },
+    { key: "done", title: "已完成" }
+  ];
+  var DATA = null;
+  var OVERRIDES = {};
+
+  function loadOverrides() {
+    try { OVERRIDES = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); }
+    catch (e) { OVERRIDES = {}; }
+  }
+  function saveOverrides() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(OVERRIDES)); } catch (e) {}
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "show";
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.className = ""; }, 2600);
+  }
+  function $(id) { return document.getElementById(id); }
+
+  function initData() {
+    if (typeof WBS_DATA === "undefined" || !WBS_DATA || !WBS_DATA.tasks || !WBS_DATA.tasks.length) {
+      document.querySelector(".wrap").innerHTML =
+        '<div class="panel"><h3>看板数据尚未生成</h3>' +
+        '<p>请先在仓库目录运行：</p><p><span class="kbd">python3 pm/gen_wbs.py</span> 与 ' +
+        '<span class="kbd">python3 pm/build_dashboard.py</span></p></div>';
+      return false;
+    }
+    DATA = JSON.parse(JSON.stringify(WBS_DATA));
+    DATA.tasks.forEach(function (t) { if (OVERRIDES[t.id]) t.status = OVERRIDES[t.id]; });
+    return true;
+  }
+
+  function stats() {
+    var s = { total: DATA.tasks.length, todo: 0, doing: 0, done: 0, blocked: 0 };
+    DATA.tasks.forEach(function (t) { s[t.status] = (s[t.status] || 0) + 1; });
+    s.pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+    return s;
+  }
+  function phaseTasks(pid) { return DATA.tasks.filter(function (t) { return t.phase === pid; }); }
+  function phaseDone(pid) {
+    var ts = phaseTasks(pid);
+    if (!ts.length) return 0;
+    return Math.round(ts.filter(function (t) { return t.status === "done"; }).length / ts.length * 100);
+  }
+  function currentPhase() {
+    for (var i = 0; i < DATA.phases.length; i++) {
+      var p = DATA.phases[i];
+      var ts = phaseTasks(p.id);
+      var allDone = ts.length && ts.every(function (t) { return t.status === "done"; });
+      if (!allDone) return p;
+    }
+    return DATA.phases[DATA.phases.length - 1];
+  }
+
+  function renderBanner() {
+    var s = stats(), cp = currentPhase(), color, msg, hint;
+    if (s.blocked > 0) {
+      color = "var(--blocked)"; msg = "有 " + s.blocked + " 项任务被卡住，需要优先处理";
+      hint = "打开「任务看板」查看红色卡片";
+    } else if (s.done === 0 && s.doing === 0) {
+      color = "var(--doing)"; msg = "项目刚启动";
+      hint = "当前聚焦 " + cp.id + " " + cp.name + "，从「任务看板」开始推进";
+    } else {
+      color = "var(--done)"; msg = "项目进展正常";
+      hint = "整体完成 " + s.pct + "%，当前阶段 " + cp.id + " " + cp.name;
+    }
+    $("banner").innerHTML =
+      '<span class="dot" style="background:' + color + '"></span>' +
+      '<span class="msg">' + esc(msg) + "</span>" +
+      '<span class="hint">' + esc(hint) + "</span>";
+  }
+
+  function renderStats() {
+    var s = stats();
+    var items = [["整体进度", s.pct + "%"], ["任务总数", s.total], ["已完成", s.done],
+      ["进行中", s.doing], ["被卡住", s.blocked], ["还没开始", s.todo]];
+    $("statCards").innerHTML = items.map(function (it) {
+      return '<div class="stat"><div class="k">' + it[0] + '</div><div class="v">' + it[1] + "</div></div>";
+    }).join("");
+  }
+
+  function renderCurrentPhase() {
+    var cp = currentPhase(), ts = phaseTasks(cp.id);
+    var done = ts.filter(function (t) { return t.status === "done"; }).length;
+    var doing = ts.filter(function (t) { return t.status === "doing"; });
+    var blocked = ts.filter(function (t) { return t.status === "blocked"; });
+    var gate = DATA.gates.filter(function (g) { return g.phase === cp.id; })[0];
+    var html = "<h3>当前阶段：" + cp.id + " " + esc(cp.name) + "</h3>" +
+      "<p>本阶段共 " + ts.length + " 项任务，已完成 " + done + " 项。" + esc(cp.goal || "") + "</p>";
+    if (blocked.length) {
+      html += '<p style="color:var(--blocked);margin-top:6px">被卡住：' +
+        blocked.map(function (t) { return t.id + " " + esc(t.name); }).join("；") + "</p>";
+    }
+    if (doing.length) {
+      html += '<p style="margin-top:6px">正在做：' +
+        doing.map(function (t) { return t.id + " " + esc(t.name); }).join("；") + "</p>";
+    }
+    if (gate) {
+      html += '<p style="margin-top:6px;color:var(--sub)">本阶段末的关卡：<b>' + gate.id + " " +
+        esc(gate.name) + "</b>（" + gate.criteria.length + " 项检查）</p>";
+    }
+    $("currentPhasePanel").innerHTML = html;
+  }
+
+  function renderPhaseBars() {
+    $("phaseBars").innerHTML = DATA.phases.map(function (p) {
+      var pct = phaseDone(p.id);
+      var color = pct === 100 ? "var(--done)" : pct > 0 ? "var(--doing)" : "var(--todo)";
+      var ts = phaseTasks(p.id);
+      var dn = ts.filter(function (t) { return t.status === "done"; }).length;
+      return '<div class="bar-row"><span class="lab">' + p.id + " " + esc(p.name) + '</span>' +
+        '<span class="bar"><i style="width:' + pct + "%;background:" + color + '"></i></span>' +
+        '<span class="num">' + pct + "%（" + dn + "/" + ts.length + "）· " + esc(p.gate || "") + "</span></div>";
+    }).join("");
+  }
+
+  function renderMilestones() {
+    var cp = currentPhase();
+    $("milestones").innerHTML = DATA.milestones.map(function (m) {
+      var gid = "G" + m.id.slice(1);
+      var gate = DATA.gates.filter(function (g) { return g.id === gid; })[0];
+      var phase = gate ? gate.phase : "";
+      var cls = "", label = m.id + " " + m.name;
+      if (phase && phaseDone(phase) === 100) { cls = "ok"; label += " ✓"; }
+      else if (phase === cp.id) { cls = "now"; label += " · 进行中"; }
+      label += "（" + m.time + "）";
+      return '<span class="chip ' + cls + '">' + esc(label) + "</span>";
+    }).join("");
+  }
+
+  function renderGates() {
+    $("gates").innerHTML = DATA.gates.map(function (g) {
+      var pct = phaseDone(g.phase);
+      var ready = pct === 100;
+      var tag = ready ? '<span class="chip ok">已就绪，可申请通过</span>'
+        : '<span class="chip">未就绪（阶段完成 ' + pct + "%）</span>";
+      return '<div class="gate-row"><span class="gate-id">' + g.id + '</span>' +
+        '<span class="gate-body"><b>' + esc(g.name) + "</b> " + tag +
+        '<div class="gate-crit">通过条件：' + g.criteria.map(esc).join("；") +
+        (g.note ? "。 " + esc(g.note) : "") + "</div></span></div>";
+    }).join("");
+  }
+
+  function renderGantt() {
+    var total = DATA.meta.total_weeks || 78;
+    var ruler = "";
+    for (var w = 0; w <= total; w += 13) {
+      var month = Math.round(w / 4.33);
+      ruler += '<span style="left:' + (w / total * 100) + '%">第' + month + '月</span>';
+    }
+    $("ganttRuler").innerHTML = ruler;
+    $("ganttRows").innerHTML = DATA.phases.map(function (p) {
+      var pct = phaseDone(p.id);
+      var left = p.start_week / total * 100;
+      var width = (p.end_week - p.start_week) / total * 100;
+      var barColor = pct === 100 ? "var(--done)" : pct > 0 ? "var(--doing)" : "var(--todo)";
+      var fill = pct > 0 ? '<i style="width:' + pct + "%;background:" + (pct === 100 ? "var(--done)" : "var(--doing)") + '"></i>' : "";
+      var gateX = (p.end_week / total * 100);
+      var gate = p.gate && p.gate.charAt(0) === "G"
+        ? '<span class="g-gate" style="left:calc(' + gateX + '% - 4px)" title="' + esc(p.gate) + '"></span>' : "";
+      var crit = p.critical ? "outline:2px solid #f0a020;outline-offset:1px;" : "";
+      return '<div class="g-row"><span class="lab">' + p.id + " " + esc(p.name) + '</span>' +
+        '<span class="g-track"><span class="g-bar" style="left:' + left + "%;width:" + width + "%;background:" + barColor + ";" + crit + '">' + fill + "</span>" + gate + "</span>" +
+        '<span class="g-num">' + pct + "%</span></div>";
+    }).join("");
+  }
+
+  function matchTask(t, phase, q) {
+    if (phase && t.phase !== phase) return false;
+    if (q && (t.id + " " + t.name).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  }
+
+  function actionsFor(status) {
+    if (status === "todo") return [["doing", "开始做"], ["blocked", "标记卡住"]];
+    if (status === "doing") return [["done", "完成"], ["blocked", "标记卡住"]];
+    if (status === "blocked") return [["doing", "恢复进行"]];
+    return [["todo", "重新打开"]];
+  }
+
+  function renderKanban() {
+    var phase = $("kPhase").value, q = $("kSearch").value.trim().toLowerCase();
+    $("kanban").innerHTML = COLS.map(function (c) {
+      var list = DATA.tasks.filter(function (t) { return t.status === c.key && matchTask(t, phase, q); });
+      var cards = list.map(function (t) {
+        var acts = actionsFor(t.status).map(function (a) {
+          return '<button data-act="' + a[0] + '" data-id="' + t.id + '">' + a[1] + "</button>";
+        }).join("");
+        return '<div class="kcard" style="border-left-color:' + STATUS_COLOR[t.status] + '">' +
+          '<div class="tid">' + t.id + ' <span class="tag">' + t.phase + "</span></div>" +
+          '<div class="tname">' + esc(t.name) + "</div>" +
+          '<div class="t-meta">' + esc(t.role) + (t.duration_raw ? " · " + esc(t.duration_raw) : "") + "</div>" +
+          '<div class="acts">' + acts + "</div></div>";
+      }).join("");
+      return '<div class="kcol"><h4><span>' + c.title + '</span><span>' + list.length + "</span></h4>" +
+        (cards || '<div class="t-meta">（空）</div>') + "</div>";
+    }).join("");
+  }
+
+  function renderTaskTree() {
+    var phase = $("tPhase").value, q = $("tSearch").value.trim().toLowerCase();
+    var html = DATA.phases.map(function (p) {
+      var ts = DATA.tasks.filter(function (t) { return t.phase === p.id && matchTask(t, "", q); });
+      if (phase && p.id !== phase) return "";
+      if (!ts.length && q) return "";
+      var pct = phaseDone(p.id);
+      var byWp = {};
+      ts.forEach(function (t) { (byWp[t.wp] = byWp[t.wp] || []).push(t); });
+      var inner = Object.keys(byWp).sort().map(function (wp) {
+        var rows = byWp[wp].map(function (t) {
+          return '<div class="t-row"><span class="dot" style="background:' + STATUS_COLOR[t.status] + ';margin-top:6px"></span>' +
+            '<span class="t-id">' + t.id + '</span>' +
+            '<span class="t-main"><div>' + esc(t.name) + " <span class=\"tag\">" + STATUS_NAME[t.status] + "</span></div>" +
+            '<div class="t-meta">交付：' + esc(t.deliverable) + " · 负责：" + esc(t.role) +
+            (t.duration_raw ? " · 工期：" + esc(t.duration_raw) : "") +
+            (t.deps_raw && t.deps_raw !== "—" ? " · 依赖：" + esc(t.deps_raw) : "") + "</div></span></div>";
+        }).join("");
+        return '<div class="wp-head">' + wp + " " + esc(DATA.wp_names[wp] || "") + "</div>" + rows;
+      }).join("");
+      return '<details class="phase"' + (p.id === currentPhase().id ? " open" : "") + '><summary>' +
+        '<span class="dot" style="background:' + (pct === 100 ? "var(--done)" : pct > 0 ? "var(--doing)" : "var(--todo)") + '"></span>' +
+        "<b>" + p.id + " " + esc(p.name) + "</b>" +
+        '<span class="tag">' + esc(p.gate || "") + "</span>" +
+        '<span style="flex:1"></span><span class="t-meta">' + pct + "% · " + ts.length + " 项</span></summary>" +
+        '<div class="inner">' + (inner || '<div class="t-meta">无匹配任务</div>') + "</div></details>";
+    }).join("");
+    $("taskTree").innerHTML = html || '<div class="panel">无匹配任务</div>';
+  }
+
+  function renderAll() {
+    renderBanner(); renderStats(); renderCurrentPhase(); renderPhaseBars();
+    renderMilestones(); renderGates(); renderGantt(); renderKanban(); renderTaskTree();
+    renderFooter();
+  }
+  function renderFooter() {
+    var m = DATA.meta || {};
+    $("footer").textContent = "数据来源：" + (m.source || "wbs.json") + " · 共 " + (m.total_tasks || DATA.tasks.length) +
+      " 项任务 · 本页面可离线使用，改动请用「导出最新 wbs.json」保存";
+  }
+
+  function fillPhaseSelects() {
+    var opts = DATA.phases.map(function (p) {
+      return '<option value="' + p.id + '">' + p.id + " " + esc(p.name) + "</option>";
+    }).join("");
+    $("kPhase").innerHTML = '<option value="">全部阶段</option>' + opts;
+    $("tPhase").innerHTML = '<option value="">全部阶段</option>' + opts;
+  }
+
+  function bindEvents() {
+    var tabs = document.querySelectorAll("#tabs button");
+    tabs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        tabs.forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        ["overview", "gantt", "kanban", "tasks", "help"].forEach(function (p) {
+          $("page-" + p).hidden = (p !== b.getAttribute("data-tab"));
+        });
+      });
+    });
+    $("kanban").addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-act");
+      var t = DATA.tasks.filter(function (x) { return x.id === id; })[0];
+      if (!t) return;
+      t.status = act; OVERRIDES[id] = act; saveOverrides();
+      renderBanner(); renderStats(); renderCurrentPhase(); renderPhaseBars();
+      renderMilestones(); renderGates(); renderGantt(); renderKanban(); renderTaskTree();
+      toast("已把 " + id + " 标记为「" + STATUS_NAME[act] + "」（记得点导出保存）");
+    });
+    $("kPhase").addEventListener("change", renderKanban);
+    $("kSearch").addEventListener("input", renderKanban);
+    $("tPhase").addEventListener("change", renderTaskTree);
+    $("tSearch").addEventListener("input", renderTaskTree);
+    $("btnExport").addEventListener("click", exportJson);
+    $("btnReset").addEventListener("click", function () {
+      OVERRIDES = {}; saveOverrides();
+      DATA.tasks.forEach(function (t) {
+        var orig = (WBS_DATA.tasks.filter(function (x) { return x.id === t.id; })[0] || {});
+        t.status = orig.status || "todo";
+      });
+      renderAll(); toast("已清除本地修改，回到账本原始状态");
+    });
+  }
+
+  function exportJson() {
+    var out = JSON.parse(JSON.stringify(WBS_DATA));
+    out.tasks.forEach(function (t) { if (OVERRIDES[t.id]) t.status = OVERRIDES[t.id]; });
+    out.meta = out.meta || {};
+    out.meta.exported_at = new Date().toISOString();
+    out.meta.export_note = "由看板导出，status 字段为最新进度";
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "wbs.json";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+    toast("已导出 wbs.json，请把它交回仓库覆盖 pm/wbs.json");
+  }
+
+  function init() {
+    loadOverrides();
+    if (!initData()) return;
+    fillPhaseSelects();
+    bindEvents();
+    renderAll();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else { init(); }
+})();
+
+</script>
+</body>
+</html>
