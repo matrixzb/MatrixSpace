@@ -4,7 +4,7 @@
     "title": "地上地下二三维一体化地理信息基础支撑平台",
     "source": "docs/02-全生命周期任务分解(WBS).md",
     "generated_by": "gen_wbs.py",
-    "total_tasks": 109,
+    "total_tasks": 115,
     "total_weeks": 78
   },
   "phases": [
@@ -100,6 +100,7 @@
     }
   ],
   "wp_names": {
+    "0.4": "在范围边界",
     "4.1": "开发准备",
     "4.2": "数据引擎",
     "4.3": "服务引擎",
@@ -122,7 +123,8 @@
         "立项批复已下达",
         "预算落实",
         "PM 与核心架构/数据角色到位",
-        "范围边界书面确认"
+        "范围边界书面确认",
+        "AI 团队名单与能力基线 v1 就绪"
       ],
       "note": "",
       "status": "pending",
@@ -416,6 +418,103 @@
         "0.3.1"
       ],
       "deps_raw": "0.3.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.4.1",
+      "phase": "P0",
+      "wp": "0.4",
+      "wp_name": "AI 团队与能力底座",
+      "name": "梳理项目技能需求清单",
+      "deliverable": "技能需求清单（映射到各工作包）",
+      "role": "SA/PO",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.1.3"
+      ],
+      "deps_raw": "0.1.3",
+      "status": "doing"
+    },
+    {
+      "id": "0.4.2",
+      "phase": "P0",
+      "wp": "0.4",
+      "wp_name": "AI 团队与能力底座",
+      "name": "专家市场挑选与评估",
+      "deliverable": "专家选型清单与初始名单",
+      "role": "SA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.4.1"
+      ],
+      "deps_raw": "0.4.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.4.3",
+      "phase": "P0",
+      "wp": "0.4",
+      "wp_name": "AI 团队与能力底座",
+      "name": "技能市场挑选与安装",
+      "deliverable": "技能安装清单与验证记录",
+      "role": "SA/OP",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.4.1"
+      ],
+      "deps_raw": "0.4.1",
+      "status": "doing"
+    },
+    {
+      "id": "0.4.4",
+      "phase": "P0",
+      "wp": "0.4",
+      "wp_name": "AI 团队与能力底座",
+      "name": "形成 AI RACI 与协作机制",
+      "deliverable": "AI RACI 矩阵、专家/技能-任务映射规则",
+      "role": "PM/SA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.4.2",
+        "0.4.3"
+      ],
+      "deps_raw": "0.4.2/0.4.3",
+      "status": "doing"
+    },
+    {
+      "id": "0.4.5",
+      "phase": "P0",
+      "wp": "0.4",
+      "wp_name": "AI 团队与能力底座",
+      "name": "能力缺口识别与补足",
+      "deliverable": "能力缺口清单、补足计划（自研/外购/人工）",
+      "role": "SA",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.4.4"
+      ],
+      "deps_raw": "0.4.4",
+      "status": "doing"
+    },
+    {
+      "id": "0.4.6",
+      "phase": "P0",
+      "wp": "0.4",
+      "wp_name": "AI 团队与能力底座",
+      "name": "AI 团队名单基线与能力保障体系",
+      "deliverable": "AI 团队名单 v1、能力基线、维护机制",
+      "role": "PM",
+      "duration_w": 1.0,
+      "duration_raw": "1 W",
+      "deps": [
+        "0.4.5"
+      ],
+      "deps_raw": "0.4.5",
       "status": "doing"
     },
     {
