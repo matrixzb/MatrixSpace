@@ -27,6 +27,12 @@ temp/
 *.iml
 .DS_Store
 
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
 # 数据与大文件（仅保留目录占位/说明）
 data/raw/
 data/derived/
