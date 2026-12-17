@@ -1,0 +1,125 @@
+// main.js — 应用编排：加载引擎 → 装载同源数据 → 初始化联动 → 绑定 UI
+//
+// PoC 脚手架入口。状态机：当前激活引擎 '2d' | '3d'。
+// 一键切换 = 显示对应画布 + 相机迁移（ViewportSync.to2D/to3D）。
+
+import { CONFIG } from "./config.js";
+import { loadMapLibre, loadCesium } from "./loader.js";
+import { create2D, create3D } from "./engines.js";
+import { ViewportSync, SelectionLink } from "./sync.js";
+
+const state = {
+  active: "3d",          // 当前激活引擎
+  map2d: null,
+  viewer3d: null,
+  sync: null,
+  sel: null,
+};
+
+function $(id) { return document.getElementById(id); }
+
+function setStatus(msg) { $("status").textContent = msg; }
+
+function setMode(mode) {
+  state.active = mode;
+  const is3D = mode === "3d";
+  $("cesium").style.display = is3D ? "block" : "none";
+  $("maplibre").style.display = is3D ? "none" : "block";
+  $("btn-2d").classList.toggle("active", !is3D);
+  $("btn-3d").classList.toggle("active", is3D);
+  if (is3D) {
+    state.sync.to3D();
+    setStatus("当前：3D（Cesium）· 同源 GeoJSON · 可点选要素联动 2D");
+  } else {
+    state.sync.to2D();
+    setStatus("当前：2D（MapLibre）· 同源 GeoJSON · 可点选要素联动 3D");
+  }
+}
+
+function renderProps(props) {
+  const box = $("props");
+  if (!props) { box.innerHTML = "<em>未选择要素</em>"; return; }
+  const rows = Object.entries(props)
+    .filter(([k]) => k !== "data_src")
+    .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`)
+    .join("");
+  box.innerHTML = `<table>${rows}</table>`;
+}
+
+function wireLayerToggles() {
+  for (const key of ["pipeline", "building", "poi"]) {
+    const cb = $(`layer-${key}`);
+    if (!cb) continue;
+    cb.checked = CONFIG.layers[key] !== false;
+    cb.addEventListener("change", () => {
+      const vis = cb.checked;
+      // 2D
+      if (state.map2d.getLayer(key)) state.map2d.setLayoutProperty(key, "visibility", vis ? "visible" : "none");
+      // 3D：按 layer 属性遍历实体显隐
+      if (state.viewer3d) {
+        const list = state.viewer3d.dataSources.values || [];
+        for (const ds of list) {
+          ds.entities.values.forEach((entity) => {
+            const p = entity.properties;
+            const layer = p && p.layer && p.layer.getValue ? p.layer.getValue() : null;
+            if (layer === key) entity.show = vis;
+          });
+        }
+      }
+    });
+  }
+}
+
+function wireLiveSync() {
+  const cb = $("live-sync");
+  cb.checked = !!CONFIG.liveSync;
+  cb.addEventListener("change", () => {
+    if (cb.checked) { state.sync.enableLive(); setStatus("视口实时联动：开（守卫+节流）"); }
+    else { state.sync.disableLive(); setStatus(`视口实时联动：关 · 当前 ${state.active.toUpperCase()}`); }
+  });
+}
+
+async function boot() {
+  setStatus("正在加载引擎库…");
+  try {
+    // 1) 加载双引擎
+    await loadMapLibre();
+    const Cesium = await loadCesium();
+
+    // 2) 读取同源 GeoJSON
+    setStatus("正在装载同源数据…");
+    const resp = await fetch(CONFIG.data.geojson);
+    if (!resp.ok) throw new Error(`数据加载失败: ${CONFIG.data.geojson} (${resp.status})`);
+    const geojson = await resp.json();
+
+    // 3) 创建双引擎
+    state.map2d = await create2D("maplibre", geojson, CONFIG.view);
+    const { viewer, dataSource } = await create3D("cesium", Cesium, CONFIG.data.geojson);
+    state.viewer3d = viewer;
+
+    // 4) 联动
+    state.sync = new ViewportSync(state.map2d, viewer, Cesium, CONFIG);
+    state.sel = new SelectionLink(state.map2d, viewer, Cesium, geojson, dataSource, renderProps);
+
+    // 5) UI
+    $("btn-2d").addEventListener("click", () => setMode("2d"));
+    $("btn-3d").addEventListener("click", () => setMode("3d"));
+    $("btn-clear").addEventListener("click", () => state.sel.clear());
+    wireLayerToggles();
+    wireLiveSync();
+
+    // 6) 初始视图
+    setMode("3d");
+    setStatus("就绪 · 合成演示数据 · 2D/3D 一键切换 + 视口/选择联动（PoC 脚手架）");
+
+    // 可选：挂载浏览器侧指标采集（压测框架 metrics_collector.js）
+    // 取消注释即启用，配合 poc-loadtest 做客户端 FPS/首屏/内存采集
+    // const mc = await import("../poc-loadtest/metrics_collector.js"); window.POCMetrics = mc.POCMetrics;
+  } catch (err) {
+    console.error(err);
+    setStatus(`初始化失败：${err.message}`);
+    $("props").innerHTML = `<span style="color:#f87171">${err.message}</span>`;
+  }
+}
+
+window.addEventListener("DOMContentLoaded", boot);
