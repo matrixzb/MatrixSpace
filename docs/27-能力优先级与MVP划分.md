@@ -13,7 +13,7 @@
 | D2 目录 | D2-01 资源目录、D2-02 Records 发布、D2-04 STAC、**D2-07 编码字典（G-1）** | D2-05 语义检索、D2-06 harvesting | D2-03 CSW 兼容（视存量需求） | CKAN 深度嵌入（R-4） |
 | D3 服务 | D3-01 传统 OGC、D3-03 OGC API、D3-04 矢量瓦片 | D3-02 WFS 事务、D3-05 动态栅格 | D3-06 代理缓存（按需） | — |
 | D4 二维 | D4-01 引擎、D4-02 样式、D4-03 二三维联动 | D4-04 海量优化（P2 定指标） | WebGPU 后端切换 | — |
-| D5 三维 | D5-01 地球/地形、D5-02 3D Tiles | D5-03 点云、D5-05 场景管理 | D5-04 3DGS（P11 后定） | Mars3D（R-2）、CesiumLab（R-3）、BIM/IFC→3D Tiles 管线（G-3 观望，P2 复评） |
+| D5 三维 | D5-01 地球/地形、D5-02 3D Tiles | D5-03 点云、D5-05 场景管理 | D5-04 3DGS（P11 后定） | Mars3D（R-2）、CesiumLab（R-3，**2026-12-17 决定开源替代**：fanvanzh/3dtiles+3d-tiles-tools+PDAL/pg2b3dm+Brush/gsplat，docs/18 §四，P7 PoC 实测）、BIM/IFC→3D Tiles 管线（G-3 观望，P2 复评） |
 | D6 分析 | D6-01 基础分析、D6-03 前端轻分析 | D6-02 专业分析（可视域/开挖/路径按场景裁剪） | D6-04 即席分析（P10 后）、D6-05 AI 辅助（P12 后） | 业务专用算法（三不做） |
 | D7 开放 | D7-01 网关、D7-05 计量审计 | D7-02 开发者门户、D7-03 SDK | D7-04 MCP 工具面（v1.1 简易版） | 商业 API 依赖 |
 | D8 权限 | D8-01 认证、D8-02 数据权限、D8-04 审计 | D8-03 多租户隔离、D8-05 国密适配 | SBOM 管线（L-5） | OpenMetadata（特别关注档，以 DataHub 替代） |
