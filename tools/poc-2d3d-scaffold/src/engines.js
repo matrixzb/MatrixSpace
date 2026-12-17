@@ -78,6 +78,9 @@ export async function create3D(containerId, Cesium, geojsonUrl) {
     clampToGround: false,
     stroke: Cesium.Color.CYAN,
     fill: Cesium.Color.DODGERBLUE.withAlpha(0.5),
+    // GeoJsonDataSource 的点要素默认渲染为 pin 形 billboard（非 point graphics），
+    // 用 markerColor 统一为与 2D 一致的琥珀色。
+    markerColor: Cesium.Color.fromCssColorString("#f59e0b"),
   });
   // 统一实体样式（按 layer 区分颜色）
   dataSource.entities.values.forEach((entity) => {
