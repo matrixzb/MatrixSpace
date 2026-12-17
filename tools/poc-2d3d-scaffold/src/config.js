@@ -1,0 +1,44 @@
+// config.js — 二三维联动脚手架配置（PoC 脚手架，非生产代码）
+//
+// 治理说明：
+// - 本脚手架用于 WBS 2.1.2 PoC（T2.1.2-1 环境与脚手架 / T2.1.2-3 切换 / T2.1.2-4 联动）；
+// - 默认加载**合成演示数据**（src/data/sample_network.geojson，make_sample_data.py 生成），
+//   不指向任何真实地理服务；接入真实服务前请遵守数据合规边界（docs/10 B3）。
+
+export const CONFIG = {
+  // ── 引擎库加载模式 ──────────────────────────────────────────────
+  // 'cdn'   ：从公共 CDN 加载（需出网，适合本机快速验证）；
+  // 'local' ：从 ./vendor/ 加载离线副本（政务内网/离线环境，见 README §离线部署）。
+  libs: {
+    mode: "cdn",
+    cdn: {
+      maplibreBase: "https://unpkg.com/maplibre-gl@4.7.1",
+      cesiumBase: "https://unpkg.com/cesium@1.121.0",
+    },
+    local: {
+      maplibreBase: "./vendor/maplibre-gl",
+      cesiumBase: "./vendor/cesium",
+    },
+  },
+
+  // ── 数据源 ──────────────────────────────────────────────────────
+  data: {
+    // 二三维共享的 GeoJSON（同一数据源 → 两引擎渲染，体现"同源切换"）
+    geojson: "./src/data/sample_network.geojson",
+    // 3D Tiles 端点（可选）：接入真实服务后配置，如
+    //   "http://localhost:8080/cesium/tileset.json"
+    tilesetUrl: null,
+    // 矢量瓦片端点（可选，GeoServer GWC）：生产 2D 建议改用矢量瓦片而非内联 GeoJSON
+    vectorTilesStyle: null, // 完整 style JSON URL
+  },
+
+  // ── 默认视图 ────────────────────────────────────────────────────
+  view: { lat: 0.0, lon: 0.0, zoom: 15.5 },
+
+  // ── 联动行为 ────────────────────────────────────────────────────
+  liveSync: false,        // 视口实时联动默认关（防抖/回环风险，手动开启）
+  syncThrottleMs: 120,    // 实时联动节流（毫秒）
+
+  // ── 图层可见性 ──────────────────────────────────────────────────
+  layers: { pipeline: true, building: true, poi: true },
+};
