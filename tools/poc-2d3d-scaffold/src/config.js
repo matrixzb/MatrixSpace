@@ -10,7 +10,7 @@ export const CONFIG = {
   // 'cdn'   ：从公共 CDN 加载（需出网，适合本机快速验证）；
   // 'local' ：从 ./vendor/ 加载离线副本（政务内网/离线环境，见 README §离线部署）。
   libs: {
-    mode: "cdn",
+    mode: "local",  // PoC 离线验证切换（2026-12-18，原值 cdn）
     cdn: {
       maplibreBase: "https://unpkg.com/maplibre-gl@4.7.1",
       cesiumBase: "https://unpkg.com/cesium@1.121.0",
