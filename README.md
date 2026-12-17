@@ -95,6 +95,7 @@
 - [36-PoC任务分解(2.1.2与2.1.3)](docs/36-PoC任务分解-2.1.2与2.1.3.md) 工作文档（不占台账）：2.1.2 二三维融合 PoC（P1/P2，7 子任务）+ 2.1.3 时空存储 PoC（P3/P7/P9/P10，7 子任务）任务分解；Ⅲ级全幅设计基线+管线域锚点；测试数据策略（合成优先）；W9~W12 排期与联调点；AI 侧可备工具（合成数据脚本/联动脚手架/压测框架）；**两任务保持 todo 待真实执行落账**
 - [37-PoC环境需求清单](docs/37-PoC环境需求清单.md) 工作文档（不占台账）：2.1.2/2.1.3 PoC 环境前置确认清单——硬件两档（基线负载/Ⅲ级全幅）、软件栈（许可证引 docs/17）、网络与账号、测试数据（合成数据工具已就绪）、信创可选档、甲方确认记录表与责任划分；**供项目负责人推动甲方环境确认（W9 前置）**
 - [38-总体架构设计](docs/38-总体架构设计.md) 2.2.1 产出**建议稿 v0.9 待审定**（总体架构图+分层架构说明：五层+双贯穿、49 项能力落位总表、13 项关键架构决策 ADR、部署/数据/安全架构概要、PoC 联动待实测清单 28 处标注；定稿依赖 PoC 实测回写 + G2 评审；**wbs 2.2.1 保持 todo**）
+- [39-PoC结论报告(2.1.2与2.1.3)](docs/39-PoC结论报告-2.1.2与2.1.3.md) 2.1.2/2.1.3 PoC 执行结论（T2.1.2-7/T2.1.3-7 交付物）：**总体有条件达标**——本地可验证部分真实执行通过（二三维融合功能级验证、PostGIS Ⅲ级上限 1024 万条实测、时态 AS-OF 回溯、GeoParquet+DuckDB 分工对照），4 类子任务待甲方环境（海量压测/3D Tiles/点云/对象存储）；**落账决策提请项目负责人确认，AI 不代签**
 - [项目进度看板](pm/README.md) ⭐ 交互式任务看板（双击 `pm/index.html` 即可打开，无需联网）
 
 ## PoC 工具（tools/）
@@ -104,9 +105,9 @@
 | 工具 | 用途 | 状态 |
 |---|---|---|
 | [`tools/gen_synthetic_data.py`](tools/gen_synthetic_data.py) | Ⅲ级合成空间数据生成（建筑/管线/附属点/POI，smoke/anchor/class3_high 三预设，纯合成+SYNTHETIC 标记） | ✅ v1.0.0，三预设实测通过 |
-| [`tools/poc-2d3d-scaffold/`](tools/poc-2d3d-scaffold/) | Cesium+MapLibre 二三维联动脚手架（2D↔3D 切换/视口联动/选择联动，零构建，CDN/离线双模式） | ✅ 骨架交付，浏览器实机待 PoC 环境 |
-| [`tools/poc-loadtest/`](tools/poc-loadtest/) | 压测脚本框架（loadtest.py 服务端 QPS/延迟分位 + metrics_collector.js 客户端 FPS/首屏/内存 + mock_server.py 自测） | ✅ 端到端实测通过 |
-| [`tools/poc-storage-bench/`](tools/poc-storage-bench/) | 存储压测脚本（storage_bench.py：fs 基线零依赖可即跑 + PostGIS 导入/查询 + S3 读写，缺驱动优雅降级 + 回环安全护栏 + Ⅲ级分区 schema 模板） | ✅ fs 基线实测通过，PostGIS/S3 待 PoC 环境 |
+| [`tools/poc-2d3d-scaffold/`](tools/poc-2d3d-scaffold/) | Cesium+MapLibre 二三维联动脚手架（2D↔3D 切换/视口联动/选择联动，零构建，CDN/离线双模式） | ✅ 本地实机验证通过（2026-12-18：切换/联动/选择/图层开关实测；修复 4 处缺陷 + vendor 完整性；海量压测待甲方环境） |
+| [`tools/poc-loadtest/`](tools/poc-loadtest/) | 压测脚本框架（loadtest.py 服务端 QPS/延迟分位 + metrics_collector.js 客户端 FPS/首屏/内存 + mock_server.py 自测） | ✅ 端到端实测通过（客户端指标采集已留痕 browser-metrics） |
+| [`tools/poc-storage-bench/`](tools/poc-storage-bench/) | 存储压测脚本（storage_bench.py：fs 基线零依赖可即跑 + PostGIS 导入/查询 + S3 读写，缺驱动优雅降级 + 回环安全护栏 + Ⅲ级分区 schema 模板；duckdb_bench.py：GeoParquet+DuckDB 对照基准） | ✅ fs/PostGIS 本地实测通过（anchor 149 万 + class3 1024 万条，docs/39）；DuckDB 对照实测通过；S3/pgpointcloud 待甲方环境 |
 
 > 合成数据与压测结果一律放 `data/derived/`（.gitignore 已排除），不入仓库。工具治理详见各目录 README 与 docs/36 §八。
 
