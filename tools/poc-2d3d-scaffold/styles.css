@@ -59,7 +59,9 @@ body { display: flex; flex-direction: column; }
 
 /* 舞台：双引擎叠放 */
 .stage { position: relative; flex: 1; min-height: 0; }
-.engine { position: absolute; inset: 0; }
+/* !important 必需：MapLibre 初始化时会在容器节点写内联 position:relative，
+   覆盖样式表的绝对定位，导致 2D 容器高度塌陷为 0（画布不可见）。 */
+.engine { position: absolute !important; inset: 0 !important; }
 #cesium { display: block; }
 #maplibre { display: none; }
 /* Cesium 容器需显式高度（绝对定位 inset:0 已提供） */
