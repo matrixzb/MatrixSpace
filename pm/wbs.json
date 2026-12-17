@@ -716,7 +716,7 @@
         "0.1.2"
       ],
       "deps_raw": "0.1.2",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "2.1.2",
@@ -829,7 +829,7 @@
         "2.3.1"
       ],
       "deps_raw": "2.3.1",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "2.4.1",
