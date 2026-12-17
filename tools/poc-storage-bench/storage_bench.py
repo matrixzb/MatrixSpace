@@ -524,7 +524,8 @@ def cmd_postgis_query(args):
     # 数据自适应 bbox：取 buildings 外包框中心的 20% 区域（合成数据覆盖范围未知）
     cur.execute("SELECT ST_XMin(e), ST_YMin(e), ST_XMax(e), ST_YMax(e) "
                 "FROM (SELECT ST_Extent(geom) AS e FROM ms_buildings) t")
-    xmin, ymin, xmax, ymax = cur.fetchone()[0]
+    # 注意：4 列单行 → fetchone() 整行解包（[0] 会取到首列 float，2026-12-18 修复）
+    xmin, ymin, xmax, ymax = cur.fetchone()
     cx, cy = (xmin + xmax) / 2.0, (ymin + ymax) / 2.0
     w, h = (xmax - xmin) * 0.2, (ymax - ymin) * 0.2
     bbox = (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
