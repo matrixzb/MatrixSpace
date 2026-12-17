@@ -105,6 +105,7 @@
 | [`tools/gen_synthetic_data.py`](tools/gen_synthetic_data.py) | Ⅲ级合成空间数据生成（建筑/管线/附属点/POI，smoke/anchor/class3_high 三预设，纯合成+SYNTHETIC 标记） | ✅ v1.0.0，三预设实测通过 |
 | [`tools/poc-2d3d-scaffold/`](tools/poc-2d3d-scaffold/) | Cesium+MapLibre 二三维联动脚手架（2D↔3D 切换/视口联动/选择联动，零构建，CDN/离线双模式） | ✅ 骨架交付，浏览器实机待 PoC 环境 |
 | [`tools/poc-loadtest/`](tools/poc-loadtest/) | 压测脚本框架（loadtest.py 服务端 QPS/延迟分位 + metrics_collector.js 客户端 FPS/首屏/内存 + mock_server.py 自测） | ✅ 端到端实测通过 |
+| [`tools/poc-storage-bench/`](tools/poc-storage-bench/) | 存储压测脚本（storage_bench.py：fs 基线零依赖可即跑 + PostGIS 导入/查询 + S3 读写，缺驱动优雅降级 + 回环安全护栏 + Ⅲ级分区 schema 模板） | ✅ fs 基线实测通过，PostGIS/S3 待 PoC 环境 |
 
 > 合成数据与压测结果一律放 `data/derived/`（.gitignore 已排除），不入仓库。工具治理详见各目录 README 与 docs/36 §八。
 
@@ -122,7 +123,7 @@
 
 ## 仓库状态
 
-当前为 **规划阶段（P1 需求阶段已完成，G1 需求门禁 2026-12-17 通过，需求基线 v1.0 冻结；P2 产品与技术路线进行中）**，内容以项目治理与技术规划文档为主。仓库已内置 `tools/` 下三件 PoC 工具（Ⅲ级合成数据生成 / 二三维联动脚手架 / 压测脚本框架，详见上节），均为 PoC 验证用、合成数据不入库。业务代码骨架将随 Phase 4 开发阶段落地。
+当前为 **规划阶段（P1 需求阶段已完成，G1 需求门禁 2026-12-17 通过，需求基线 v1.0 冻结；P2 产品与技术路线进行中）**，内容以项目治理与技术规划文档为主。仓库已内置 `tools/` 下四件 PoC 工具（Ⅲ级合成数据生成 / 二三维联动脚手架 / 压测脚本框架 / 存储压测脚本，详见上节），均为 PoC 验证用、合成数据不入库。业务代码骨架将随 Phase 4 开发阶段落地。
 
 ## 开源协议
 
