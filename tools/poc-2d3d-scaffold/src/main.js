@@ -31,6 +31,9 @@ function setMode(mode) {
     state.sync.to3D();
     setStatus("当前：3D（Cesium）· 同源 GeoJSON · 可点选要素联动 2D");
   } else {
+    // MapLibre 在隐藏容器（display:none）中初始化时画布尺寸为默认值，
+    // 切换显示后必须 resize() 才能按容器尺寸重建画布（否则 2D 画布空白/错位）。
+    state.map2d.resize();
     state.sync.to2D();
     setStatus("当前：2D（MapLibre）· 同源 GeoJSON · 可点选要素联动 3D");
   }
@@ -56,8 +59,12 @@ function wireLayerToggles() {
       // 2D
       if (state.map2d.getLayer(key)) state.map2d.setLayoutProperty(key, "visibility", vis ? "visible" : "none");
       // 3D：按 layer 属性遍历实体显隐
+      // 注意：Cesium 1.121+ 的 DataSourceCollection 不再暴露 values 数组，
+      // 须用公共 API length + get(i) 遍历（旧写法会静默空转）。
       if (state.viewer3d) {
-        const list = state.viewer3d.dataSources.values || [];
+        const col = state.viewer3d.dataSources;
+        const list = [];
+        for (let i = 0; i < col.length; i++) list.push(col.get(i));
         for (const ds of list) {
           ds.entities.values.forEach((entity) => {
             const p = entity.properties;
@@ -112,9 +119,21 @@ async function boot() {
     setMode("3d");
     setStatus("就绪 · 合成演示数据 · 2D/3D 一键切换 + 视口/选择联动（PoC 脚手架）");
 
-    // 可选：挂载浏览器侧指标采集（压测框架 metrics_collector.js）
-    // 取消注释即启用，配合 poc-loadtest 做客户端 FPS/首屏/内存采集
-    // const mc = await import("../poc-loadtest/metrics_collector.js"); window.POCMetrics = mc.POCMetrics;
+    // 7) 调试/验证钩子：暴露应用状态（供浏览器侧 CDP 探针与压测框架读取，不入产品代码）
+    window.__POC_STATE__ = state;
+
+    // 8) 渲染循环自检（PoC 诊断）：headless/离线环境下 Cesium 默认渲染循环可能不启动，
+    //    此处记录 boot 时刻循环状态并累计 postRender 计数，供探针判定"循环是否存活"。
+    state.diag = { loopRunningAtBoot: !!viewer.cesiumWidget._renderLoopRunning, flagAtBoot: viewer.useDefaultRenderLoop, postRenders: 0 };
+    viewer.scene.postRender.addEventListener(() => { state.diag.postRenders++; });
+
+    // 浏览器侧指标采集（压测框架 poc-loadtest/metrics_collector.js，经 serve.py /poc-loadtest/ 路由）：
+    // 空闲零开销——仅当压测驱动调用 POCMetrics.start() 后才开始采集 FPS/首屏/内存/长任务。
+    try {
+      await import("../poc-loadtest/metrics_collector.js");
+    } catch (e) {
+      console.warn("[POC] metrics_collector 未加载（非必须，压测时再补）:", e.message);
+    }
   } catch (err) {
     console.error(err);
     setStatus(`初始化失败：${err.message}`);
