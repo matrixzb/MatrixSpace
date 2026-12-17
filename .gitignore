@@ -50,3 +50,6 @@ storage_bench_fs_work/
 
 # OS
 Thumbs.db
+
+# PoC 引擎库离线副本（体积大，不入仓库；下载方式见 poc-2d3d-scaffold/README）
+tools/poc-2d3d-scaffold/vendor/
