@@ -23,6 +23,18 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DIR, **kwargs)
 
+    def translate_path(self, path):
+        # PoC 附加路由：/poc-loadtest/<file> → ../poc-loadtest/<file>
+        # （压测客户端指标脚本 metrics_collector.js 位于脚手架目录之外）
+        prefix = "/poc-loadtest/"
+        if path.startswith(prefix):
+            base = os.path.normpath(os.path.join(DIR, "..", "poc-loadtest"))
+            rel = os.path.normpath(path[len(prefix):])
+            dest = os.path.join(base, rel)
+            if dest.startswith(base + os.sep) or dest == base:
+                return dest
+        return super().translate_path(path)
+
     def end_headers(self):
         # 禁用缓存，便于 PoC 迭代
         self.send_header("Cache-Control", "no-store")
