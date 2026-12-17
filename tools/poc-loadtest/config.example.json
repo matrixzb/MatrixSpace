@@ -1,0 +1,20 @@
+{
+  "_comment": "MatrixSpace PoC 压测配置示例。targets 可多个；concurrency_levels 对齐Ⅲ级画像并发档（docs/33）。默认仅允许压 localhost（见 loadtest.py 安全护栏）。",
+  "targets": [
+    {
+      "name": "mock-tile",
+      "url": "http://127.0.0.1:8090/tiles/12/3368/1539.pbf",
+      "method": "GET"
+    },
+    {
+      "name": "mock-query",
+      "url": "http://127.0.0.1:8090/api/query",
+      "method": "POST",
+      "headers": { "Content-Type": "application/json" },
+      "body": "{\"bbox\":[116.3,39.9,116.5,40.0],\"layer\":\"pipeline\"}"
+    }
+  ],
+  "concurrency_levels": [50, 200, 500, 1000],
+  "duration_sec": 10,
+  "timeout_sec": 30
+}
