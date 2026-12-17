@@ -36,6 +36,10 @@ __pycache__/
 # 数据与大文件（仅保留目录占位/说明）
 data/raw/
 data/derived/
+
+# 压测/基准结果（poc-loadtest / poc-storage-bench 默认输出，不入库）
+results/
+storage_bench_fs_work/
 *.shp
 *.tif
 *.tiff
