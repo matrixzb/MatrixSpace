@@ -1,0 +1,13 @@
+{
+  "_comment": "E-1 服务端压测：GeoServer 2.27.2 WMS GetMap（poc:ms_points，30 万合成点，PostGIS 3.7 后端）。本地 PoC 硬件档（非 docs/33 Ⅲ级画像生产档），仅服务端 QPS/延迟分位有效。2026-12-19。",
+  "targets": [
+    {
+      "name": "geoserver-wms-ms_points-512",
+      "url": "http://127.0.0.1:8080/geoserver/poc/wms?service=WMS&version=1.1.1&request=GetMap&layers=poc:ms_points&styles=&bbox=116.25,39.76,116.55,40.06&width=512&height=512&srs=EPSG:4326&format=image/png",
+      "method": "GET"
+    }
+  ],
+  "concurrency_levels": [10, 25, 50, 100],
+  "duration_sec": 10,
+  "timeout_sec": 30
+}
