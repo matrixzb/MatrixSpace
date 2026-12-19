@@ -30,6 +30,22 @@
 
   function now() { return performance.now(); }
 
+  // 可见性诊断（2026-12-20 增）：Firefox/Chrome 对后台标签页暂停 requestAnimationFrame，
+  // 导致 frames 不增长但计时器照走。记录标签页可见/隐藏时长，用于判读 FPS 数据有效性。
+  var vis = { visibleMs: 0, hiddenMs: 0, lastChange: 0, changes: 0 };
+
+  function visFlush() {
+    var t = now();
+    if (document.hidden) vis.hiddenMs += t - vis.lastChange;
+    else vis.visibleMs += t - vis.lastChange;
+    vis.lastChange = t;
+  }
+
+  function onVisChange() {
+    visFlush();
+    vis.changes++;
+  }
+
   function countFrame() {
     state.frames++;
     state.rafId = requestAnimationFrame(countFrame);
@@ -86,14 +102,20 @@
       state.longTasks = 0;
       state.longTaskMs = 0;
       state.heapSamples = [];
+      // 可见性诊断初始化
+      vis.visibleMs = 0; vis.hiddenMs = 0; vis.changes = 0;
+      vis.lastChange = now();
+      document.addEventListener("visibilitychange", onVisChange);
       state.rafId = requestAnimationFrame(countFrame);
       observeLongTasks();
       state.heapTimer = setInterval(sampleHeap, 1000);
-      console.log("[POCMetrics] 采集开始");
+      console.log("[POCMetrics] 采集开始（请保持本标签页可见在前台，勿切换窗口）");
     },
 
     stop: function () {
       if (!state.running) return null;
+      visFlush();
+      document.removeEventListener("visibilitychange", onVisChange);
       state.running = false;
       cancelAnimationFrame(state.rafId);
       clearInterval(state.heapTimer);
@@ -103,16 +125,29 @@
     },
 
     snapshot: function () {
-      var elapsedSec = (now() - state.startTime) / 1000;
-      var fps = elapsedSec > 0 ? state.frames / elapsedSec : 0;
+      var t = now();
+      var elapsedSec = (t - state.startTime) / 1000;
+      // 可见时长「截至当前」口径：在已累计值上补上最近一段（不改变累计状态，供运行中 snapshot 用）
+      var visNow = { visibleMs: vis.visibleMs, hiddenMs: vis.hiddenMs };
+      if (state.running && vis.lastChange) {
+        var seg = t - vis.lastChange;
+        if (document.hidden) visNow.hiddenMs += seg; else visNow.visibleMs += seg;
+      }
+      var visSec = visNow.visibleMs / 1000;
+      // FPS 以「可见时长」为分母更真实：后台时段 RAF 停摆，不应摊薄帧率
+      var fps = visSec > 0 ? state.frames / visSec : 0;
       var heap = state.heapSamples;
       var nav = navigationTiming();
       var paint = paintTiming();
       return {
         timestamp_utc: new Date().toISOString(),
         duration_sec: Math.round(elapsedSec * 100) / 100,
+        visible_sec: Math.round(visSec * 10) / 10,
+        hidden_sec: Math.round((visNow.hiddenMs / 1000) * 10) / 10,
+        vis_changes: vis.changes,
         frames: state.frames,
         fps_avg: Math.round(fps * 10) / 10,
+        fps_vs_wallclock: Math.round((elapsedSec > 0 ? state.frames / elapsedSec : 0) * 10) / 10,
         long_tasks: state.longTasks,
         long_task_ms_total: Math.round(state.longTaskMs),
         js_heap_mb_avg: heap.length ? Math.round((heap.reduce(function (a, b) { return a + b; }, 0) / heap.length) * 10) / 10 : null,
@@ -126,10 +161,12 @@
     toCSV: function (snap) {
       snap = snap || this.snapshot();
       var nav = snap.navigation || {};
-      var headers = ["timestamp_utc", "duration_sec", "frames", "fps_avg",
+      var headers = ["timestamp_utc", "duration_sec", "visible_sec", "hidden_sec", "vis_changes",
+        "frames", "fps_avg", "fps_vs_wallclock",
         "long_tasks", "long_task_ms_total", "js_heap_mb_avg", "js_heap_mb_max",
         "fcp_ms", "dns_ms", "ttfb_ms", "domContentLoaded_ms", "load_ms"];
-      var row = [snap.timestamp_utc, snap.duration_sec, snap.frames, snap.fps_avg,
+      var row = [snap.timestamp_utc, snap.duration_sec, snap.visible_sec, snap.hidden_sec, snap.vis_changes,
+        snap.frames, snap.fps_avg, snap.fps_vs_wallclock,
         snap.long_tasks, snap.long_task_ms_total, snap.js_heap_mb_avg, snap.js_heap_mb_max,
         snap.fcp_ms, nav.dns_ms, nav.ttfb_ms, nav.domContentLoaded_ms, nav.load_ms];
       return headers.join(",") + "\n" + row.join(",") + "\n";
@@ -162,6 +199,7 @@
       if (state.running) this.stop();
       state.startTime = 0; state.frames = 0;
       state.longTasks = 0; state.longTaskMs = 0; state.heapSamples = [];
+      vis.visibleMs = 0; vis.hiddenMs = 0; vis.changes = 0; vis.lastChange = 0;
     },
   };
 
