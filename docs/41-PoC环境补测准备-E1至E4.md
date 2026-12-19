@@ -46,6 +46,23 @@
 - 结果文件落 `tools/results/`（.gitignore 已排除，不入库，供审计复现）；每份 JSON 含数据档/并发档/时间戳/环境事实；
 - 复现路径写入 docs/39 补测追加节。
 
+### 3.5 E-1 本地部署验证记录（2026-12-19 午后追加）
+
+S-5 GeoServer 由「未就绪（无 Java 运行时，本地无法部署）」转为**本地部署验证通过**：
+
+| 验证项 | 结果 |
+|---|---|
+| 部署 | GeoServer 2.27.2（GeoTools 33.2 / GWC 1.27.2）+ Zulu JRE 21.0.13.1，Jetty 9.4.57，启动 10.7s，仅回环 127.0.0.1:8080 |
+| REST / UI | admin 认证 200；版本三元组与发行包 VERSION.txt 逐字一致 |
+| WMS / WMTS | GetMap（topp:states）200 / 800×600 PNG / 0.87s，目视核验为真实渲染；WMS GetCapabilities 200；WMTS（GWC）GetCapabilities 200 |
+| DB→瓦片链路 | pocdb（PostGIS 3.7.0）登记为 postgisng datastore，发布 poc:ms_points（30 万合成点），WMS GetMap 200 / 1.85s，目视核验为真实点渲染 |
+
+环境事实与注意事项：
+- **postgisng store 随 bin 发行版内置**（gt-jdbc-postgis-33.2.jar，GeoTools 33 已将 PostGIS store 并入 GeoTools）；SourceForge 2.27.2 扩展目录与 Maven Central 均无独立 postgis 插件包——「另装插件」路径不存在，亦无需；
+- **本环境 REST 创建 datastore 路径对全部工厂失效**（DataStoreController NPE；对照 shapefile 同败）——改以 catalog XML 直写（`data_dir/workspaces/poc/pocdb_pg/` 之 datastore.xml + featuretype.xml + layer.xml）+ 重启加载；运行时工厂发现正常；
+- 启动封装 `poc-env/geoserver/start_geoserver.sh`（仓库外，不入库）；停止用 `bin/shutdown.sh`；
+- **剩余缺口不变**：真实 GPU（H-6）+ 测试客户端 2~3 台 + 1M→10M 分级数据与并发阶梯执行——E-1 完整压测执行条件仍不具备，维持「待 PoC 环境」口径。
+
 ## 四、E-2 3D Tiles 存储与流式方案（T2.1.2-6 / T2.1.3-3 / P7）
 
 ### 4.1 环境前提（docs/37）
@@ -87,6 +104,16 @@
 ### 5.4 工具映射
 - storage_bench.py postgis 子命令框架就绪，**缺 pgpointcloud 扩展**——环境到位后安装 S-3 即可复用。
 
+### 5.5 E-3 本地进展记录（2026-12-19 午后追加）
+
+S-3 由「未就绪（扩展不在本发行版、无法源码编译）」转为**本地源码编译闭环**：
+
+- **编译链**：PG 19.0 官方源码 → 头文件环境 pg19dev（bison/flex/m4 经 micromamba 工具链补齐）→ pgpointcloud master 分支（v1.2.5 tag 与 PG19 不兼容；master CI 覆盖 postgres19）→ configure `--with-pgconfig=pg19dev --with-lazperf=no` → pointcloud-1.2.so + 22 个 SQL/control 文件手动装入 pgenv（rpath 烘入 .so，dlopen 无依赖验证）；
+- **冒烟全绿（0 错误）**：CREATE EXTENSION pointcloud / pointcloud_postgis 成功；pointcloud_formats schema 注册（PC/1.1，XYZ int32 scale 1e-6，SRID 4326，PC_SchemaIsValid=t）→ PC_MakePoint 真实值构造 → 3 点入库 pc_smoke → pc_astext 读回 → pa::geometry（SRID=4326 POINT）→ pc_envelopegeometry 包络 → 空间过滤 `&&` ST_MakeEnvelope 命中 1/1；61 个 pc_* 函数在录；
+- **机制事实**：pointcloud 1.2 须先向 pointcloud_formats 注册 schema XML 方可 PC_MakePoint（回归夹具 pgsql/sql/pointcloud.sql 同款流程）；PC_MakePoint 入参为真实世界值（内部按 1/scale 编码，传原始整数会截断）；pc_compress 压缩标志 0(none) 属如实——本构建 `--with-lazperf=no`，无 LASzip 方法；
+- **剩余缺口**：LASzip 压缩须带 lazperf 重构建（可选项）；Ⅲ级体量导入/查询基线（H-2 数据库服务器）待 PoC 环境；storage_bench.py postgis 子命令可即复用。
+- **结论口径**：E-3 本地功能验证通过（**有条件达标**）——机制与冒烟闭环；海量/生产项待 PoC 环境，不冒充全达标。
+
 ## 六、E-4 对象存储 S3 基准方案（T2.1.3-1/3 / P3）
 
 ### 6.1 环境前提（docs/37）
@@ -112,10 +139,10 @@
 | 事项编号 | 内容 | 关联 E 项 | 就绪状态（就绪/未就绪/替代） | 责任人 | 日期 |
 |---|---|---|---|---|---|
 | H-6 | 测试客户端 2~3 台 + 真实 GPU | E-1 | 未就绪：本机有 RTX 2080 Mobile 硬件但 NVIDIA 驱动未加载（加载需 root），渲染仍为 SwiftShader 软件渲染；测试客户端待项目组提供 | 项目组（待提供） | 2026-12-19（摸底） |
-| S-13 / S-5 | 压测工具 + GeoServer 瓦片服务 | E-1 | 部分就绪：S-13 locust 2.48.0 已装（2026-12-19，清华镜像源）；S-5 GeoServer 未就绪（无 Java 运行时，本地无法部署） | 司南（AI 代录） | 2026-12-19 |
+| S-13 / S-5 | 压测工具 + GeoServer 瓦片服务 | E-1 | 部分就绪：S-13 locust 2.48.0 已装（2026-12-19，清华镜像源）；S-5 GeoServer 本地部署验证通过（2026-12-19 午后：2.27.2 + Zulu JRE 21，WMS/WMTS + pocdb postgisng 图层实测，见 §3.5）；剩余缺口为 H-6 真实 GPU + 测试客户端 | 司南（AI 代录） | 2026-12-19 |
 | H-3 / H-4 | 对象存储容量 + 内网带宽 | E-2 / E-4 | 搭建完成待确认：本地磁盘可用满足 H-3 基线档（≥200GB）；H-4 内网带宽为目标环境项（本地回环不适用） | 司南（AI 代录，项目负责人指示下执行） | 2026-12-19 |
 | S-4 / S-6 / S-7 | 对象存储 + 3D Tiles 工具链 + pg2b3dm | E-2 / E-4 | S-4 搭建完成待确认：SeaweedFS 4.58 回环部署（S3 网关 8333）；S-6 部分就绪：3d-tiles-tools 已装并 CLI 验证（analyze/convert 等命令可用；validator/fanvanzh 缺口见 docs/39 §六.2）；S-7 未就绪（PL/Python 缺失，pg2b3dm 受约） | 司南（AI 代录，项目负责人指示下执行） | 2026-12-19 |
-| S-3 / H-2 | pgpointcloud + 数据库服务器 | E-3 | H-2/S-2 本地档恢复并验证：PostgreSQL 19.0 + PostGIS 3.7.0 回环启动正常（pocdb 2026-12-17 原数据目录完好，启动脚本 poc-env/postgres/start_pg.sh）；S-3 pgpointcloud 未就绪（扩展不在本发行版、server 头文件缺失无法源码编译、无 root/apt/conda 通道），需项目组提供含扩展的 PG 发行版 | 司南（AI 代录）/ 项目组（S-3） | 2026-12-19 |
+| S-3 / H-2 | pgpointcloud + 数据库服务器 | E-3 | H-2/S-2 本地档恢复并验证：PostgreSQL 19.0 + PostGIS 3.7.0 回环启动正常（pocdb 2026-12-17 原数据目录完好，启动脚本 poc-env/postgres/start_pg.sh）；S-3 突破：pgpointcloud 1.2.5 源码编译 + 安装 + 冒烟全绿（2026-12-19 午后，见 §5.5）；LASzip 未内置（可选重构建），生产发行版仍待项目组提供 | 司南（AI 代录）/ 项目组（S-3 生产档） | 2026-12-19 |
 | N-1~N-3 | 网络可达 + 账号配额 + 端口开通 | E-4（及全部） | 本地自建档搭建完成待确认：回环可达 + S3 账号已配置 + 8333 端口开通；目标环境网络项不适用 | 司南（AI 代录，项目负责人指示下执行） | 2026-12-19 |
 | S-2 | PostgreSQL + PostGIS（已本地验证，部署环境版本确认） | E-3 | ☐ | | |
 
@@ -125,6 +152,7 @@
 > 3. **E-4 剩余项（待项目负责人排期）**：大对象分测（3D Tiles/影像档）、目标环境存量对比（AD-03 调研——自主研发时期无目标环境，标暂不适用）、docs/39 补测追加节回写、2.1.3 相关子任务状态落账。
 > 4. 本表就绪状态为**搭建事实记录**，正式「就绪」确认与 wbs 落账保留予项目负责人。
 > 5. **（2026-12-19 追加）E-1/E-3 准备现状**：E-1——locust 2.48.0 已装（S-13），真实 GPU（驱动未加载）/ GeoServer（无 Java）/ 测试客户端 2~3 台为缺口；E-3——PostgreSQL 19.0 + PostGIS 3.7.0 本地档恢复并验证（pocdb 2026-12-17 原数据目录完好），pgpointcloud 扩展缺失（S-3 需项目组提供含扩展的 PG 发行版）。详见 docs/39 §六.2。
+> 6. **（2026-12-19 午后追加）E-1/E-3 进展突破**：E-1——S-5 GeoServer 2.27.2 本地部署验证通过，含 pocdb postgisng 图层 WMS 实测（§3.5）；H-6 真实 GPU/测试客户端缺口不变，完整压测维持待 PoC 环境。E-3——S-3 pgpointcloud 1.2.5 源码编译 + 安装 + 冒烟全绿（§5.5），LASzip 压缩与Ⅲ级体量待 PoC 环境。详见 docs/39 §六.3。
 
 ## 八、补测执行顺序与依赖
 
