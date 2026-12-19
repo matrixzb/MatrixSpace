@@ -5,7 +5,7 @@
 
 import { CONFIG } from "./config.js";
 import { loadMapLibre, loadCesium } from "./loader.js";
-import { create2D, create3D } from "./engines.js";
+import { create2D, create3D, setObliqueView } from "./engines.js";
 import { ViewportSync, SelectionLink } from "./sync.js";
 
 const state = {
@@ -20,21 +20,25 @@ function $(id) { return document.getElementById(id); }
 
 function setStatus(msg) { $("status").textContent = msg; }
 
-function setMode(mode) {
+function setMode(mode, opts) {
   state.active = mode;
   const is3D = mode === "3d";
+  // opts.skipCameraSync：跳过联动相机飞行（to3D/to2D）。
+  // 启动时的 3D 初始视图用它——to3D 的 flyTo 默认 pitch -90° 俯视，
+  // 会覆盖 setObliqueView 的斜视透视（2026-12-20）。
+  const skipCam = !!(opts && opts.skipCameraSync);
   $("cesium").style.display = is3D ? "block" : "none";
   $("maplibre").style.display = is3D ? "none" : "block";
   $("btn-2d").classList.toggle("active", !is3D);
   $("btn-3d").classList.toggle("active", is3D);
   if (is3D) {
-    state.sync.to3D();
+    if (!skipCam) state.sync.to3D();
     setStatus("当前：3D（Cesium）· 同源 GeoJSON · 可点选要素联动 2D");
   } else {
     // MapLibre 在隐藏容器（display:none）中初始化时画布尺寸为默认值，
     // 切换显示后必须 resize() 才能按容器尺寸重建画布（否则 2D 画布空白/错位）。
     state.map2d.resize();
-    state.sync.to2D();
+    if (!skipCam) state.sync.to2D();
     setStatus("当前：2D（MapLibre）· 同源 GeoJSON · 可点选要素联动 3D");
   }
 }
@@ -116,7 +120,10 @@ async function boot() {
     wireLiveSync();
 
     // 6) 初始视图
-    setMode("3d");
+    // 3D 初始视图：跳过联动俯视飞行（to3D 的 flyTo 默认 pitch -90°，会覆盖斜视角），
+    // 直接落斜视透视，使拉伸的 3D 体块首屏即清晰可辨（2026-12-20 升级）。
+    setMode("3d", { skipCameraSync: true });
+    setObliqueView(state.viewer3d, Cesium, dataSource.viewportRectangle);
     setStatus("就绪 · 合成演示数据 · 2D/3D 一键切换 + 视口/选择联动（PoC 脚手架）");
 
     // 7) 调试/验证钩子：暴露应用状态（供浏览器侧 CDP 探针与压测框架读取，不入产品代码）
