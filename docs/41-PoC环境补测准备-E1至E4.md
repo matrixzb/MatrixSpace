@@ -4,6 +4,7 @@
 > **编制**：司南（AI 产品经理）｜ 2026-12-18 ｜ **上游**：docs/39 §六（E 项定义）、docs/37（环境需求清单）、docs/36（PoC 任务分解）、docs/33 §八（Ⅲ级设计基线）。
 > **治理边界**：环境采购/搭建/账号开通/网络端口为**人工动作**（项目组，docs/37 §八责任划分）；补测须**真实执行**才落账；量化指标不虚构；合成数据须标注且不替代实测；状态落账须提请项目负责人确认（AI 不代签）。
 > **修订（2026-12-18）**：原题《甲方环境补测准备》；因项目定位修正（**自主研发时期，无甲方**）改名为本文件，全文口径转为「自建 PoC 环境」——E-1~E-4 由外部依赖转为项目组内部行动项。
+> **修订（2026-12-19）**：§5.5/§5.6 E-3 进展（pgpointcloud 源码编译 → LASzip 闭环 → plpython3u 装入）；§七 清单 S-3/S-6/S-7 状态更新；§八 回填记录追加。详见 docs/39 §六.3/§六.4。
 
 ## 一、背景与目标
 
@@ -114,6 +115,13 @@ S-3 由「未就绪（扩展不在本发行版、无法源码编译）」转为*
 - **剩余缺口**：LASzip 压缩须带 lazperf 重构建（可选项）；Ⅲ级体量导入/查询基线（H-2 数据库服务器）待 PoC 环境；storage_bench.py postgis 子命令可即复用。
 - **结论口径**：E-3 本地功能验证通过（**有条件达标**）——机制与冒烟闭环；海量/生产项待 PoC 环境，不冒充全达标。
 
+### 5.6 E-3 补测执行记录（2026-12-19 傍晚追加：LASzip 闭环 + plpython3u 装入）
+
+- **LASzip 压缩链路闭环**（§5.5「可选项」缺口解除）：pointcloud 带 `--with-lazperf` 重构建——laz-perf 官方源 **hobuinc/laz-perf 1.5.0**（pointcloud doc/development.rst 指定；纯头文件库）→ 安装头文件至 lazperf-prefix → 重配置 `--with-lazperf` → `make -B` 全量重编 → .so 替换（备份 pointcloud-1.2.so.bak-nolaz-1332）。**验证全绿（verify_laz_plpython.sql）**：`pc_lazperf_enabled()=t`；10 点 patch `PC_Compress(pa,'laz')` → 压缩码 0→2、'laz'、219→178 字节（19%）；**往返无损 roundtrip_exact=t**（逐点解码比对）。
+- **plpython3u 编译装入**（S-7 pg2b3dm 语言层解锁）：PG19 树 src/pl/plpython（已从 contrib 移入）→ configure `--with-python` + `PYTHON=` 指向 **uv CPython 3.11.18**（运行时 3.13 重定位构建弃用）→ 编译装入（plpython3.so + control/sql）。**验证全绿**：CREATE EXTENSION plpython3u 成功；`py_math_probe(3.0,4.0)=8.732051`、`py_hash_probe('matrixspace')=541e80721e07b5982e72f00cb1cd23c7`（md5）双探针；与 plpgsql 共存。
+- **剩余缺口**：pg2b3dm（Geodan）安装与 pgpointcloud 点云 3D Tiles 转换验证待项目组；Ⅲ级体量导入/查询基线（H-2）待 PoC 环境。
+- **结论口径**：E-3 点云扩展链（编译 + 压缩 + 脚本语言）全部本地闭环（**有条件达标**）；pg2b3dm 端到端与海量基线待 PoC 环境。
+
 ## 六、E-4 对象存储 S3 基准方案（T2.1.3-1/3 / P3）
 
 ### 6.1 环境前提（docs/37）
@@ -139,10 +147,10 @@ S-3 由「未就绪（扩展不在本发行版、无法源码编译）」转为*
 | 事项编号 | 内容 | 关联 E 项 | 就绪状态（就绪/未就绪/替代） | 责任人 | 日期 |
 |---|---|---|---|---|---|
 | H-6 | 测试客户端 2~3 台 + 真实 GPU | E-1 | 未就绪：本机有 RTX 2080 Mobile 硬件但 NVIDIA 驱动未加载（加载需 root），渲染仍为 SwiftShader 软件渲染；测试客户端待项目组提供 | 项目组（待提供） | 2026-12-19（摸底） |
-| S-13 / S-5 | 压测工具 + GeoServer 瓦片服务 | E-1 | 部分就绪：S-13 locust 2.48.0 已装（2026-12-19，清华镜像源）；S-5 GeoServer 本地部署验证通过（2026-12-19 午后：2.27.2 + Zulu JRE 21，WMS/WMTS + pocdb postgisng 图层实测，见 §3.5）；剩余缺口为 H-6 真实 GPU + 测试客户端 | 司南（AI 代录） | 2026-12-19 |
+| S-13 / S-5 | 压测工具 + GeoServer 瓦片服务 | E-1 | 部分就绪：S-13 loadtest.py 已装（tools/poc-loadtest，2026-12-19）；S-5 GeoServer 本地部署验证通过（2026-12-19 午后：2.27.2 + Zulu JRE 21，WMS/WMTS + pocdb postgisng 图层实测，见 §3.5）；**服务端压测首轮已执行**（2026-12-19 傍晚：并发 10/25/50/100 四档，100% 成功，饱和 ≈380 QPS，见 docs/39 §六.4）；剩余缺口为 H-6 真实 GPU + 测试客户端 + 1M→10M 分级 | 司南（AI 代录） | 2026-12-19 |
 | H-3 / H-4 | 对象存储容量 + 内网带宽 | E-2 / E-4 | 搭建完成待确认：本地磁盘可用满足 H-3 基线档（≥200GB）；H-4 内网带宽为目标环境项（本地回环不适用） | 司南（AI 代录，项目负责人指示下执行） | 2026-12-19 |
-| S-4 / S-6 / S-7 | 对象存储 + 3D Tiles 工具链 + pg2b3dm | E-2 / E-4 | S-4 搭建完成待确认：SeaweedFS 4.58 回环部署（S3 网关 8333）；S-6 部分就绪：3d-tiles-tools 已装并 CLI 验证（analyze/convert 等命令可用；validator/fanvanzh 缺口见 docs/39 §六.2）；S-7 未就绪（PL/Python 缺失，pg2b3dm 受约） | 司南（AI 代录，项目负责人指示下执行） | 2026-12-19 |
-| S-3 / H-2 | pgpointcloud + 数据库服务器 | E-3 | H-2/S-2 本地档恢复并验证：PostgreSQL 19.0 + PostGIS 3.7.0 回环启动正常（pocdb 2026-12-17 原数据目录完好，启动脚本 poc-env/postgres/start_pg.sh）；S-3 突破：pgpointcloud 1.2.5 源码编译 + 安装 + 冒烟全绿（2026-12-19 午后，见 §5.5）；LASzip 未内置（可选重构建），生产发行版仍待项目组提供 | 司南（AI 代录）/ 项目组（S-3 生产档） | 2026-12-19 |
+| S-4 / S-6 / S-7 | 对象存储 + 3D Tiles 工具链 + pg2b3dm | E-2 / E-4 | S-4 搭建完成待确认：SeaweedFS 4.58 回环部署（S3 网关 8333）；**S-6 静态库就绪**（2026-12-19 傍晚：fanvanzh/3dtiles lib_3dtile.a 8.8MB + libufbx.a 编译通过，OSG 3.6.5/basisu/meshoptimizer/GDAL 3.12 等依赖链本地重建，见 docs/39 §六.4；**CLI 未产出**——沙箱 seccomp 拦截 cargo 解包，留项目组补建）；3d-tiles-tools 已装并 CLI 验证（analyze/convert 等）；**S-7 语言层解锁**（2026-12-19 傍晚：plpython3u 编译装入 + 双探针验证，见 §5.6；pg2b3dm 安装待项目组） | 司南（AI 代录，项目负责人指示下执行） | 2026-12-19 |
+| S-3 / H-2 | pgpointcloud + 数据库服务器 | E-3 | H-2/S-2 本地档恢复并验证：PostgreSQL 19.0 + PostGIS 3.7.0 回环启动正常（pocdb 2026-12-17 原数据目录完好，启动脚本 poc-env/postgres/start_pg.sh）；S-3 突破：pgpointcloud 1.2.5 源码编译 + 安装 + 冒烟全绿（2026-12-19 午后，见 §5.5）；**LASzip 压缩链路闭环**（2026-12-19 傍晚：带 lazperf 重构建 + pc_lazperf_enabled()=t + 往返无损验证，见 §5.6）；Ⅲ级体量基线（H-2）仍待 PoC 环境，生产发行版待项目组提供 | 司南（AI 代录）/ 项目组（S-3 生产档） | 2026-12-19 |
 | N-1~N-3 | 网络可达 + 账号配额 + 端口开通 | E-4（及全部） | 本地自建档搭建完成待确认：回环可达 + S3 账号已配置 + 8333 端口开通；目标环境网络项不适用 | 司南（AI 代录，项目负责人指示下执行） | 2026-12-19 |
 | S-2 | PostgreSQL + PostGIS（已本地验证，部署环境版本确认） | E-3 | ☐ | | |
 
@@ -153,6 +161,7 @@ S-3 由「未就绪（扩展不在本发行版、无法源码编译）」转为*
 > 4. 本表就绪状态为**搭建事实记录**，正式「就绪」确认与 wbs 落账保留予项目负责人。
 > 5. **（2026-12-19 追加）E-1/E-3 准备现状**：E-1——locust 2.48.0 已装（S-13），真实 GPU（驱动未加载）/ GeoServer（无 Java）/ 测试客户端 2~3 台为缺口；E-3——PostgreSQL 19.0 + PostGIS 3.7.0 本地档恢复并验证（pocdb 2026-12-17 原数据目录完好），pgpointcloud 扩展缺失（S-3 需项目组提供含扩展的 PG 发行版）。详见 docs/39 §六.2。
 > 6. **（2026-12-19 午后追加）E-1/E-3 进展突破**：E-1——S-5 GeoServer 2.27.2 本地部署验证通过，含 pocdb postgisng 图层 WMS 实测（§3.5）；H-6 真实 GPU/测试客户端缺口不变，完整压测维持待 PoC 环境。E-3——S-3 pgpointcloud 1.2.5 源码编译 + 安装 + 冒烟全绿（§5.5），LASzip 压缩与Ⅲ级体量待 PoC 环境。详见 docs/39 §六.3。
+> 7. **（2026-12-19 傍晚追加）E-1/E-2/E-3 补测执行**：E-1——loadtest.py 服务端并发压测首轮执行（GeoServer WMS 四档阶梯，100% 成功，饱和 ≈380 QPS；客户端 FPS 仍缺）。E-2——fanvanzh/3dtiles 静态库构建闭环（lib_3dtile.a + 依赖链；CLI 受沙箱 seccomp 拦截未产出）。E-3——LASzip 压缩链路闭环（pc_lazperf_enabled()=t + 往返无损）+ plpython3u 装入（S-7 语言层解锁）。详见 docs/39 §六.4 与 §5.6。
 
 ## 八、补测执行顺序与依赖
 
