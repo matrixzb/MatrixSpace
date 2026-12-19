@@ -1,0 +1,5 @@
+target,concurrency,duration_sec,total_requests,success,success_rate,errors_http,errors_conn,qps,success_qps,lat_min,lat_avg,lat_p50,lat_p90,lat_p95,lat_p99,lat_max
+geoserver-wms-ms_points-512,10,10.02,2260,2260,1.0,0,0,225.6,225.6,21.7,44.2,40.2,62.9,70.7,87.2,284.5
+geoserver-wms-ms_points-512,25,10.05,3299,3299,1.0,0,0,328.3,328.3,26.1,75.8,70.8,99.5,111.6,170.9,512.8
+geoserver-wms-ms_points-512,50,10.09,3784,3784,1.0,0,0,375.1,375.1,22.1,132.3,127.0,195.3,230.1,334.7,646.9
+geoserver-wms-ms_points-512,100,10.1,3852,3852,1.0,0,0,381.4,381.4,29.0,258.7,227.6,392.4,489.8,1412.8,1767.4
