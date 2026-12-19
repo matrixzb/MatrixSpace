@@ -1,0 +1,105 @@
+{
+  "tool": "MatrixSpace tools/poc-loadtest/loadtest.py",
+  "version": "1.0.0",
+  "generated_at_utc": "2026-12-19T09:22:51.064871+00:00",
+  "config": {
+    "config_file": "config-e1-geoserver-wms.json",
+    "levels": [
+      10,
+      25,
+      50,
+      100
+    ],
+    "duration": 10
+  },
+  "results": [
+    {
+      "target": "geoserver-wms-ms_points-512",
+      "url": "http://127.0.0.1:8080/geoserver/poc/wms?service=WMS&version=1.1.1&request=GetMap&layers=poc:ms_points&styles=&bbox=116.25,39.76,116.55,40.06&width=512&height=512&srs=EPSG:4326&format=image/png",
+      "concurrency": 10,
+      "duration_sec": 10.02,
+      "total_requests": 2260,
+      "success": 2260,
+      "success_rate": 1.0,
+      "errors_http": 0,
+      "errors_conn": 0,
+      "qps": 225.6,
+      "success_qps": 225.6,
+      "latency_ms": {
+        "min": 21.7,
+        "avg": 44.2,
+        "p50": 40.2,
+        "p90": 62.9,
+        "p95": 70.7,
+        "p99": 87.2,
+        "max": 284.5
+      }
+    },
+    {
+      "target": "geoserver-wms-ms_points-512",
+      "url": "http://127.0.0.1:8080/geoserver/poc/wms?service=WMS&version=1.1.1&request=GetMap&layers=poc:ms_points&styles=&bbox=116.25,39.76,116.55,40.06&width=512&height=512&srs=EPSG:4326&format=image/png",
+      "concurrency": 25,
+      "duration_sec": 10.05,
+      "total_requests": 3299,
+      "success": 3299,
+      "success_rate": 1.0,
+      "errors_http": 0,
+      "errors_conn": 0,
+      "qps": 328.3,
+      "success_qps": 328.3,
+      "latency_ms": {
+        "min": 26.1,
+        "avg": 75.8,
+        "p50": 70.8,
+        "p90": 99.5,
+        "p95": 111.6,
+        "p99": 170.9,
+        "max": 512.8
+      }
+    },
+    {
+      "target": "geoserver-wms-ms_points-512",
+      "url": "http://127.0.0.1:8080/geoserver/poc/wms?service=WMS&version=1.1.1&request=GetMap&layers=poc:ms_points&styles=&bbox=116.25,39.76,116.55,40.06&width=512&height=512&srs=EPSG:4326&format=image/png",
+      "concurrency": 50,
+      "duration_sec": 10.09,
+      "total_requests": 3784,
+      "success": 3784,
+      "success_rate": 1.0,
+      "errors_http": 0,
+      "errors_conn": 0,
+      "qps": 375.1,
+      "success_qps": 375.1,
+      "latency_ms": {
+        "min": 22.1,
+        "avg": 132.3,
+        "p50": 127.0,
+        "p90": 195.3,
+        "p95": 230.1,
+        "p99": 334.7,
+        "max": 646.9
+      }
+    },
+    {
+      "target": "geoserver-wms-ms_points-512",
+      "url": "http://127.0.0.1:8080/geoserver/poc/wms?service=WMS&version=1.1.1&request=GetMap&layers=poc:ms_points&styles=&bbox=116.25,39.76,116.55,40.06&width=512&height=512&srs=EPSG:4326&format=image/png",
+      "concurrency": 100,
+      "duration_sec": 10.1,
+      "total_requests": 3852,
+      "success": 3852,
+      "success_rate": 1.0,
+      "errors_http": 0,
+      "errors_conn": 0,
+      "qps": 381.4,
+      "success_qps": 381.4,
+      "latency_ms": {
+        "min": 29.0,
+        "avg": 258.7,
+        "p50": 227.6,
+        "p90": 392.4,
+        "p95": 489.8,
+        "p99": 1412.8,
+        "max": 1767.4
+      }
+    }
+  ]
+}
