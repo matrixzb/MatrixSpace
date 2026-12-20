@@ -1,0 +1,12 @@
+{
+ "before": {
+  "b3dm": 220,
+  "total": 245,
+  "status": "就绪 · 3D Tiles（E-1 烘焙建筑体块）· 2D GeoJSON 同源 · PoC 脚手架"
+ },
+ "after": {
+  "b3dm": 225,
+  "total": 250,
+  "status": "就绪 · 3D Tiles（E-1 烘焙建筑体块）· 2D GeoJSON 同源 · PoC 脚手架"
+ }
+}
