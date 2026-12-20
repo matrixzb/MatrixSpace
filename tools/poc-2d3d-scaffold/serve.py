@@ -11,7 +11,6 @@ serve.py — 二三维联动脚手架本地静态服务（ES Module 需 HTTP 服
 """
 
 import http.server
-import socketserver
 import sys
 import os
 
@@ -33,6 +32,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             dest = os.path.join(base, rel)
             if dest.startswith(base + os.sep) or dest == base:
                 return dest
+        # PoC 附加路由（2026-12-20 E-1）：/e1-tiles/<file> → ../../../poc-env/e1-tilesets/<file>
+        # （3D Tiles 产物位于仓库外 poc-env/，经同源路由免 CORS；含路径穿越防护）
+        prefix = "/e1-tiles/"
+        if path.startswith(prefix):
+            base = os.path.normpath(os.path.join(DIR, "..", "..", "..",
+                                               "poc-env", "e1-tilesets"))
+            rel = os.path.normpath(path[len(prefix):])
+            dest = os.path.join(base, rel)
+            if dest.startswith(base + os.sep) or dest == base:
+                return dest
         return super().translate_path(path)
 
     def end_headers(self):
@@ -45,6 +54,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return "text/javascript"
         if path.endswith(".geojson"):
             return "application/geo+json"
+        if path.endswith(".b3dm"):
+            return "application/octet-stream"
         return super().guess_type(path)
 
     def log_message(self, fmt, *args):
@@ -52,8 +63,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("127.0.0.1", PORT), Handler) as httpd:
+    # 2026-12-20 M1：单线程 TCPServer 会将并发压测请求（50~1000 并发）串行化，
+    # 改用 ThreadingHTTPServer（每请求一线程，daemon 线程随进程退出回收）。
+    with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as httpd:
         print(f"[serve] 二三维联动脚手架 → http://127.0.0.1:{PORT}/  （Ctrl+C 停止）")
         try:
             httpd.serve_forever()
