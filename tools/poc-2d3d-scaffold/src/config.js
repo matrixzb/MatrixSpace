@@ -18,6 +18,24 @@ function resolveTilesetUrl() {
   return `./e1-tiles/smoke/tileset.json`;
 }
 
+// P1 脚手架参数调优（2026-12-21 T-2 裁决①·负责人圈定 SSE=16，其余按常见做法由 AI 先定、
+// 负责人保留复核/否决权）。**opt-in 设计**：URL 参数 ?p1=1（或 true）启用 P1 调优集；
+// 缺省=不启用（基线配置原样不变）→ T-1/141.2/112.5 等基线口径与 A/B 验证可比性不受影响。
+// P1 调优集（常见做法口径）：
+// - maximumScreenSpaceError=16：负责人圈定，显式写明（与 Cesium 默认同值，语义=不放宽细化阈值）；
+// - skipLevelOfDetail=true：常见做法性能旋钮——粗粒度父 tile 满足屏幕空间误差时跳过精确 LOD
+//   加载，抑制 tile 过细化与抖动（即时可回退：去掉 ?p1=1 即恢复基线）；
+// - resolutionScale=1.0：常见做法——不降分辨率以保测量基线可比（显式写明，与默认同值）。
+function resolveP1Opts() {
+  try {
+    const on = new URLSearchParams(window.location.search).get("p1");
+    if (on === "1" || on === "true") {
+      return { maximumScreenSpaceError: 16, skipLevelOfDetail: true, resolutionScale: 1.0 };
+    }
+  } catch (e) { /* 非浏览器环境回退 null */ }
+  return null;
+}
+
 export const CONFIG = {
   // ── 引擎库加载模式 ──────────────────────────────────────────────
   // 'cdn'   ：从公共 CDN 加载（需出网，适合本机快速验证）；
@@ -48,6 +66,9 @@ export const CONFIG = {
     // 矢量瓦片端点（可选，GeoServer GWC）：生产 2D 建议改用矢量瓦片而非内联 GeoJSON
     vectorTilesStyle: null, // 完整 style JSON URL
   },
+
+  // ── P1 脚手架参数调优（opt-in ?p1=1；null=基线配置原样，见 resolveP1Opts 注释）──
+  p1: resolveP1Opts(),
 
   // ── 默认视图 ────────────────────────────────────────────────────
   view: { lat: 0.0, lon: 0.0, zoom: 15.5 },
