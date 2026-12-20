@@ -5,6 +5,19 @@
 // - 默认加载**合成演示数据**（src/data/sample_network.geojson，make_sample_data.py 生成），
 //   不指向任何真实地理服务；接入真实服务前请遵守数据合规边界（docs/10 B3）。
 
+// E-1 海量档档位切换（2026-12-20 M1/M2）：URL 参数 ?tileset=<name> 覆盖 tileset 档位，
+// 映射 ./e1-tiles/<name>/tileset.json（serve.py /e1-tiles/ 路由 → poc-env/e1-tilesets/）。
+// 白名单限定合法档位（防任意路径注入）；参数缺省/非法时回退默认 smoke（旧行为不变）。
+// 用法：M1 客户端 FPS 用 ?tileset=anchor；M2 用 ?tileset=class3。
+const TILESET_TIERS = ["smoke", "anchor", "class3"];
+function resolveTilesetUrl() {
+  try {
+    const name = new URLSearchParams(window.location.search).get("tileset");
+    if (name && TILESET_TIERS.includes(name)) return `./e1-tiles/${name}/tileset.json`;
+  } catch (e) { /* 非浏览器环境（无 window）回退默认 */ }
+  return `./e1-tiles/smoke/tileset.json`;
+}
+
 export const CONFIG = {
   // ── 引擎库加载模式 ──────────────────────────────────────────────
   // 'cdn'   ：从公共 CDN 加载（需出网，适合本机快速验证）；
@@ -27,7 +40,11 @@ export const CONFIG = {
     geojson: "./src/data/sample_network.geojson",
     // 3D Tiles 端点（可选）：接入真实服务后配置，如
     //   "http://localhost:8080/cesium/tileset.json"
-    tilesetUrl: null,
+    // 2026-12-20 E-1 海量档 M0：指向自建 tileset（serve.py /e1-tiles/ 路由 →
+    // poc-env/e1-tilesets/，仓库外）。非空时 3D 走 Cesium3DTileset（烘焙建筑体块），
+    // 2D 仍渲染同源 GeoJSON；null 时 3D 回退 GeoJsonDataSource 拉伸（旧行为）。
+    // 档位由 resolveTilesetUrl() 解析：默认 smoke，?tileset=anchor/class3 可覆盖（M1/M2）。
+    tilesetUrl: resolveTilesetUrl(),
     // 矢量瓦片端点（可选，GeoServer GWC）：生产 2D 建议改用矢量瓦片而非内联 GeoJSON
     vectorTilesStyle: null, // 完整 style JSON URL
   },
