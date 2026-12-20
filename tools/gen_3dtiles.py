@@ -14,6 +14,11 @@ gen_3dtiles.py — 合成建筑 CSV → 3D Tiles (b3dm) 层级分片生成器（
     footprint 取 WKT 多边形外包矩形（合成数据本就是矩形，此简化已记录）。
   - 四叉树空间分片：按 leaf-target 递归切分，每叶一个 b3dm tile；
     内部节点 content 省略（纯遍历），叶节点 refine=REPLACE。
+  - geometricError 策略（2026-12-20 终案，经 M4/Safari 阶段二真机验证）：
+    内部节点（无 content）ge 恒 = ge_root，防止 SSE 随深度 ×0.25 急衰、
+    细化停在无 content 层导致「只有地球」（anchor/class3 缺陷根因，
+    详见 docs/41 §3.8/§3.9）；叶节点（含 b3dm content）维持 ×0.25/层衰减
+    （下限 5.0），保留叶级几何误差语义。
   - 坐标：全部 tile 用统一 ENU 局部坐标（米），根 tile transform = ENU→ECEF，
     子 tile transform 省略（单位阵，继承根系）——避免 float32 ECEF 精度损失。
   - 盒体几何：24 顶点（6 面 × 4，pos+normal float32）+ 36 索引（uint32）。
@@ -331,14 +336,19 @@ def main():
     n_tiles_done = 0
     n_bad_total = 0
 
-    def ge_of(depth):
-        return max(args.ge_root * (0.25 ** depth), 5.0)
+    def ge_of(depth, leaf):
+        # 2026-12-20 ge 重调终案（与 poc-env/e1-tilesets 手改补丁同口径，
+        # 见 backup-pre-gefix-20261220/PATCH-NOTE.md）：
+        #   内部节点（无 content）→ ge 恒 = ge_root，保证 SSE 不因深度急衰，
+        #   细化穿透至含 b3dm 的叶层；
+        #   叶节点（有 content）→ 维持 ×0.25/层衰减（下限 5.0）。
+        return args.ge_root if not leaf else max(args.ge_root * (0.25 ** depth), 5.0)
 
     def emit(node, depth):
         nonlocal total_bytes, n_tiles_done, n_bad_total
         t = {
             "boundingVolume": box_volume(node["bbox"]),
-            "geometricError": round(ge_of(depth), 3),
+            "geometricError": round(ge_of(depth, node["leaf"]), 3),
             "refine": "REPLACE",
         }
         if node["leaf"]:
@@ -407,6 +417,8 @@ def main():
         "params": {
             "leaf_target": args.leaf_target, "max_depth": args.max_depth,
             "ge_root": args.ge_root, "enu_origin": [lat0, lon0],
+            "ge_policy": "internal=ge_root（恒定）; leaf=ge_root*0.25^depth（下限5.0）"
+                         "（2026-12-20 ge 重调终案，docs/41 §3.9）",
         },
         "stats": {
             "buildings_in": n_rows, "buildings_degenerate_skipped": n_bad_total,
