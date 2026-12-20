@@ -178,6 +178,23 @@ E-1 海量分级数据接入方案经 M0 冒烟验证后**落地为自建 3D Til
 
 **治理声明**：本节为 AI 代录；上述四项裁决为项目负责人会话内裁决（2026-12-20 晚），AI 不代签、不代判达标；阶段二数据为真机实测（非虚构）；class3 ≈40fps 为单轮 5s rAF 快照口径，正式性能结论待复测；**wbs 2.1.2/2.1.3 状态不变**（保持 doing）。
 
+### 3.10 T-1 宿主侧 class3 客户端 FPS 复测记录（ge 修复后·2026-12-21）
+
+**执行**（2026-12-21 01:25 CST）：一键脚本 `run_t1_host_class3_fps.py`（工作区交付·geckodriver/WebDriver 直驱·纯 stdlib·缓存陈旧守卫 depth1GE=250 即中止）+ 宿主桌面执行（A-1 跑法·沙箱无 GPU 设备）。**首跑（01:06:40）中止根因**：geckodriver 临时 profile 建予宿主 /tmp（`/tmp/rust_mozprofilen0kngO`·实证存在含 user.js 3125B），而宿主 Firefox 为 snap 包装器（`/usr/bin/firefox`·2377B）·限定命名空间不可见宿主 /tmp → 弹「Profile Missing」；**修复**：官方 tarball 版 Firefox 161.0（archive.mozilla.org·87MB·Python tarfile 按归档 mode 解压）置 `~/poc-tools/firefox/` + wrapper `~/poc-tools/geckodriver-ff161`（geckodriver `-b/--binary` 旗标·沙箱 headless smoke 全绿：session 建立 + execute/sync 通）；复跑（01:25:09）全链路成功（geckodriver.log 实证 tarball 二进制在服）。
+
+**结果**（class3 档·60s 窗口·metrics_collector 正式口径）：
+
+| 项 | 值 |
+|---|---|
+| **fps_avg** | **112.5**（frames=6755 / 60.02s / visible=60 / hidden=0 / vis_changes=0） |
+| 探针 | camReady=true · pitch −35° · depth1GE=**1000**（ge 修复在服·250 守卫未触发）· depth1SSE=21.95>16 |
+| b3dm | 220 → 225（窗口内 +5·流式已收敛） |
+| 数据有效性 | 可见性诊断通过；导航计时干净（fcp 95ms·load 468ms）；long_tasks=0 / js_heap=null 属 Firefox 预期 |
+
+**判读**：宿主档 class3 ge 修复后**不在停顿区**（=轻载上限 141.2 的 79.7%·docs/39 §6.5）；M4 ≈40fps 系 5s rAF 快照弱机口径（本节 §3.9 原注「正式性能结论待复测」即指本轮）；本值替代 143.3 存疑基线之海量档客户端基线资格（docs/39 §6.11·v1.10）。
+
+**治理声明**：本节为 AI 代录；复测为宿主 GPU 真实执行（非虚构）；落账与推送经项目负责人 2026-12-21 会话内确认；**T-2 优化范围（含帧率目标线设备档位）提请负责人随四项裁决一并复议**；**wbs 2.1.2/2.1.3 状态不变**（保持 doing）。
+
 ## 四、E-2 3D Tiles 存储与流式方案（T2.1.2-6 / T2.1.3-3 / P7）
 
 ### 4.1 环境前提（docs/37）
