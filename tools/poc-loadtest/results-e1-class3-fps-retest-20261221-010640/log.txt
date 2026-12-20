@@ -1,0 +1,10 @@
+[01:06:40] ===== T-1 宿主侧客户端 FPS 复测（ge 修复后） =====
+[01:06:40] 档位=class3  窗口=60s  输出=/home/wingzb/WorkBuddy/spaces/2026_12_16_12-49-21/MatrixSpace/tools/poc-loadtest/results-e1-class3-fps-retest-20261221-010640
+[01:06:40] ⚠️ 请保持 Firefox 窗口前台可见、勿切换窗口/最小化（后台 RAF 停摆会污染帧率）
+[01:06:40]   date: 2026-12-21T01:06:40.488535
+[01:06:40]   host: wingzb-OMEN-by-HP-Laptop-15-dh0xxx  Linux-7.0.0-48-generic-x86_64-with-glibc2.43
+[01:06:40]   python: 3.14.4
+[01:06:40]   gpu: NVIDIA GeForce RTX 2080 with Max-Q Design, 580.196.07, 883 MiB, 8192 MiB
+[01:06:40]   firefox: Mozilla Firefox 161.0
+[01:06:40]   geckodriver: /home/wingzb/poc-tools/geckodriver
+[01:06:40] 脚手架在服确认 OK
