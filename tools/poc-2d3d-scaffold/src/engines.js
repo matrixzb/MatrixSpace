@@ -53,12 +53,14 @@ export async function create2D(containerId, geojson, view) {
 }
 
 /**
- * 创建 3D Cesium 实例并装载 GeoJSON，返回 Promise<{viewer, dataSource}>。
+ * 创建 3D Cesium 实例并装载数据，返回 Promise<{viewer, dataSource, tileset}>。
  * 2026-12-20 升级：building 多边形拉伸为 3D 体块（30~150m 确定性伪随机）、
  * 管线轻微抬升、初始相机改为 pitch -35° 透视斜视——使 PoC 场景呈现真实 3D 渲染。
- * （仍为合成数据 + 同源 GeoJSON，不替代 3D Tiles 真实海量测试。）
+ * 2026-12-20 E-1：tilesetUrl 非空时 3D 改走 Cesium3DTileset（烘焙建筑体块，
+ * E-1 海量档真实渲染压测数据源），dataSource 为 null；为空回退 GeoJsonDataSource。
+ * （均为合成数据，不替代真实地理数据。）
  */
-export async function create3D(containerId, Cesium, geojsonUrl) {
+export async function create3D(containerId, Cesium, geojsonUrl, tilesetUrl) {
   const viewer = new Cesium.Viewer(containerId, {
     imageryProvider: false,        // 离线：不加载影像（避免 ion 依赖）
     animation: false,
@@ -73,12 +75,24 @@ export async function create3D(containerId, Cesium, geojsonUrl) {
     selectionIndicator: false,
   });
 
-  // 深色深空背景，突出要素
-  viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#0b1220");
+  // 地表/背景配色（2026-12-20 M0 修复）：此前 globe.baseColor=#0b1220 近纯黑，
+  // 与太空背景几乎同色 → 建筑底面虽精确贴在椭球面 h=0，视觉上却「悬空无地表」。
+  // 现改为可辨识的板岩灰地表（建筑蓝体块在其上对比清晰），太空背景仍保持深色。
+  viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString("#57534e");
   viewer.scene.skyAtmosphere.show = false;
   viewer.scene.fog.enabled = false;
 
-  // 同源 GeoJSON 装载
+  // ── 分支 A：3D Tiles（E-1 海量档，tilesetUrl 非空）──
+  // 烘焙建筑体块经 Cesium3DTileset 加载；dataSource=null（2D 联动守卫已兼容）。
+  if (tilesetUrl) {
+    const tileset = await Cesium.Cesium3DTileset.fromUrl(tilesetUrl);
+    viewer.scene.primitives.add(tileset);
+    await tileset.readyPromise;                 // 等待 tileset + 首批 tile 就绪
+    setObliqueViewSphere(viewer, Cesium, tileset.boundingSphere);
+    return { viewer, dataSource: null, tileset };
+  }
+
+  // ── 分支 B：同源 GeoJSON（tilesetUrl 为空，旧行为）──
   const dataSource = await Cesium.GeoJsonDataSource.load(geojsonUrl, {
     clampToGround: false,
     stroke: Cesium.Color.CYAN,
@@ -127,7 +141,36 @@ export async function create3D(containerId, Cesium, geojsonUrl) {
   // 视角初始对准数据范围（斜视透视，凸显 3D 体块感）
   setObliqueView(viewer, Cesium, dataSource.viewportRectangle);
 
-  return { viewer, dataSource };
+  return { viewer, dataSource, tileset: null };
+}
+
+/**
+ * 将 Cesium 相机设为以包围球（BoundingSphere）为中心的斜视透视视角。
+ * 用于 3D Tiles 模式（无 GeoJsonDataSource.viewportRectangle，改用 tileset.boundingSphere）。
+ * 与 setObliqueView 同款 pitch -35° 斜视 + cancelFlight，取景距离按球半径估算。
+ * @param {Object} viewer Cesium Viewer
+ * @param {Object} Cesium Cesium 命名空间
+ * @param {Object} sphere Cesium.BoundingSphere（center: Cartesian3, radius: 米），可为 null
+ */
+export function setObliqueViewSphere(viewer, Cesium, sphere) {
+  if (!sphere) return;
+  viewer.camera.cancelFlight();
+  const center = sphere.center;                 // Cartesian3（ECEF）
+  const radiusM = sphere.radius;                // 米
+  const carto = Cesium.Cartographic.fromCartesian(center);
+  const centerLon = carto.longitude, centerLat = carto.latitude;  // 弧度
+  const camDist = radiusM * 2.4 + 300;          // 相机到中心斜距（同 setObliqueView 口径）
+  const pitch = Cesium.Math.toRadians(-35);
+  // ENU 局部系：相机置于数据区正南高空，朝正北俯视 35°，视线落回中心。
+  const enu = Cesium.Transforms.eastNorthUpToFixedFrame(center);
+  const camPos = Cesium.Matrix4.multiplyByPoint(
+    enu,
+    new Cesium.Cartesian3(0, -camDist * Math.cos(pitch), camDist * Math.sin(-pitch)),
+    new Cesium.Cartesian3());
+  viewer.camera.setView({
+    destination: camPos,
+    orientation: { heading: 0, pitch: pitch, roll: 0 },
+  });
 }
 
 /**
