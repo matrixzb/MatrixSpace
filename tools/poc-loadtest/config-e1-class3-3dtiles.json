@@ -1,0 +1,18 @@
+{
+  "_comment": "E-1/M2 服务端压测：3D Tiles class3 档分发管线（800 万栋合成建筑 → 706 叶 b3dm，共 5.6GB，gen_3dtiles.py 路线 A leaf-target 20000，2026-12-20，源数据 10,238,533 条 ≈ 1024 万）。目标=serve.py（ThreadingHTTPServer，8090）/e1-tiles/class3/ 路由：①tileset.json 元数据②中位叶 tile 内容（tile_0088.b3dm 7.94MB，706 叶中位≈7.9MB）。本地 PoC 硬件档（非 docs/33 Ⅲ级画像生产档），仅服务端 QPS/延迟分位有效；客户端 FPS 另由宿主浏览器 metrics_collector.js 采集（?tileset=class3）。validator -t 校验结果见 docs/39 M2 附记。",
+  "targets": [
+    {
+      "name": "class3-tileset-json",
+      "url": "http://127.0.0.1:8090/e1-tiles/class3/tileset.json",
+      "method": "GET"
+    },
+    {
+      "name": "class3-tile-content-median",
+      "url": "http://127.0.0.1:8090/e1-tiles/class3/tiles/tile_0088.b3dm",
+      "method": "GET"
+    }
+  ],
+  "concurrency_levels": [50, 200, 500, 1000],
+  "duration_sec": 10,
+  "timeout_sec": 30
+}
