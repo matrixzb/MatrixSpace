@@ -103,10 +103,12 @@ async function boot() {
     if (!resp.ok) throw new Error(`数据加载失败: ${CONFIG.data.geojson} (${resp.status})`);
     const geojson = await resp.json();
 
-    // 3) 创建双引擎
+    // 3) 创建双引擎（3D：tilesetUrl 非空走 Cesium3DTileset，否则 GeoJSON 拉伸）
     state.map2d = await create2D("maplibre", geojson, CONFIG.view);
-    const { viewer, dataSource } = await create3D("cesium", Cesium, CONFIG.data.geojson);
+    const { viewer, dataSource, tileset } = await create3D(
+      "cesium", Cesium, CONFIG.data.geojson, CONFIG.data.tilesetUrl);
     state.viewer3d = viewer;
+    state.tileset = tileset || null;
 
     // 4) 联动
     state.sync = new ViewportSync(state.map2d, viewer, Cesium, CONFIG);
@@ -120,11 +122,14 @@ async function boot() {
     wireLiveSync();
 
     // 6) 初始视图
-    // 3D 初始视图：跳过联动俯视飞行（to3D 的 flyTo 默认 pitch -90°，会覆盖斜视角），
-    // 直接落斜视透视，使拉伸的 3D 体块首屏即清晰可辨（2026-12-20 升级）。
+    // 3D 初始视图：跳过联动俯视飞行（to3D 的 flyTo 默认 pitch -90°，会覆盖斜视角）。
+    // GeoJSON 模式：create3D 已 setObliqueView，此处再确保一次（dataSource.viewportRectangle）。
+    // tileset 模式：dataSource=null，create3D 已 setObliqueViewSphere 取景，无需重复。
     setMode("3d", { skipCameraSync: true });
-    setObliqueView(state.viewer3d, Cesium, dataSource.viewportRectangle);
-    setStatus("就绪 · 合成演示数据 · 2D/3D 一键切换 + 视口/选择联动（PoC 脚手架）");
+    if (dataSource) setObliqueView(state.viewer3d, Cesium, dataSource.viewportRectangle);
+    setStatus(dataSource
+      ? "就绪 · 合成演示数据 · GeoJSON 拉伸 3D · 2D/3D 一键切换 + 视口/选择联动（PoC 脚手架）"
+      : "就绪 · 3D Tiles（E-1 烘焙建筑体块）· 2D GeoJSON 同源 · PoC 脚手架");
 
     // 7) 调试/验证钩子：暴露应用状态（供浏览器侧 CDP 探针与压测框架读取，不入产品代码）
     window.__POC_STATE__ = state;
