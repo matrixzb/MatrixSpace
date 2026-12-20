@@ -2,7 +2,8 @@
 
 > 状态：**实测数据已落档；治理结论（A-2 口径确认 / 回写 docs / 推送）待项目负责人确认，AI 不代填。**
 > 配套原始数据：`client_metrics_20261220_1638.csv`
-> 本轮为 **A-2 多客户端 · 第二客户端** 实测：**Apple Mac mini（M4，128GB 统一内存）· Safari 27.2 · smoke 轻载档**。
+> 本轮为 **A-2 多客户端 · 第二客户端** 实测：**Apple Mac mini（M4，16GB 统一内存）· Safari 27.2 · smoke 轻载档**。
+> **更正（2026-12-20 晚）**：原文客户机内存误记「128GB」；经项目负责人确认，实测机为 M4 Mac mini（**16GB** 统一内存，Mac mini 产品线亦无 128GB 配置），已更正；**实测数据（fps=82.2 等）与该表述无关，维持有效**。
 > 项目负责人确认（2026-12-20）：**Safari 计入 A-2 第二客户端**（Safari 亦为主流 WebGL2 硬件加速客户端）。
 
 ## 一、测试标识
@@ -20,7 +21,7 @@
 
 | 项 | 值 |
 |---|---|
-| 客户端 | Apple Mac mini（M4 芯片，128GB 统一内存） |
+| 客户端 | Apple Mac mini（M4 芯片，16GB 统一内存）〔2026-12-20 晚更正，原误记 128GB〕 |
 | GPU | Apple M4 集成 GPU（Metal / ANGLE 硬件加速） |
 | 浏览器 | Safari 27.2（`Macintosh; Intel Mac OS X 10_15_7`；`Version/27.2 Safari/605.1.15`） |
 | 服务端 | 宿主 Ubuntu 脚手架 `serve.py`（`BIND_HOST=192.168.1.69` 局域网绑定，ThreadingHTTPServer） |
