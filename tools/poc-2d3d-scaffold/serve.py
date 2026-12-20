@@ -7,7 +7,14 @@ serve.py — 二三维联动脚手架本地静态服务（ES Module 需 HTTP 服
   python3 serve.py            # 默认 127.0.0.1:8090
   python3 serve.py 9000       # 指定端口
 
-浏览器访问 http://127.0.0.1:8090/ 。仅绑定本机回环，勿暴露公网。
+绑定地址经环境变量 BIND_HOST 配置（默认 127.0.0.1，仅回环）。
+局域网接入（供同网段测试客户端访问）须显式设置，例如：
+  BIND_HOST=192.168.1.69 python3 serve.py   # 绑定宿主局域网 IP（推荐，保守）
+  BIND_HOST=0.0.0.0      python3 serve.py   # 绑定全部接口（更谨慎评估）
+
+浏览器访问 http://127.0.0.1:8090/ 。默认仅绑定本机回环，勿暴露公网；
+绑定局域网/全部接口意味着把 PoC 脚手架暴露到对应网络，仅限受控 PoC 环境使用
+（本脚手架仅承载合成 PoC 数据，不含敏感信息）。
 """
 
 import http.server
@@ -15,6 +22,7 @@ import sys
 import os
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8090
+BIND_HOST = os.environ.get("BIND_HOST", "127.0.0.1")
 DIR = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -65,8 +73,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     # 2026-12-20 M1：单线程 TCPServer 会将并发压测请求（50~1000 并发）串行化，
     # 改用 ThreadingHTTPServer（每请求一线程，daemon 线程随进程退出回收）。
-    with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as httpd:
-        print(f"[serve] 二三维联动脚手架 → http://127.0.0.1:{PORT}/  （Ctrl+C 停止）")
+    # 2026-12-20（A-2 Mac mini 接入）：绑定地址改由 BIND_HOST 环境变量控制，
+    # 默认 127.0.0.1 保持回环保守；显式设置方可暴露局域网。
+    with http.server.ThreadingHTTPServer((BIND_HOST, PORT), Handler) as httpd:
+        print(f"[serve] 二三维联动脚手架 → http://{BIND_HOST}:{PORT}/  （BIND_HOST={BIND_HOST}，Ctrl+C 停止）")
         try:
             httpd.serve_forever()
         except KeyboardInterrupt:
