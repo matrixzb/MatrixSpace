@@ -60,7 +60,7 @@ export async function create2D(containerId, geojson, view) {
  * E-1 海量档真实渲染压测数据源），dataSource 为 null；为空回退 GeoJsonDataSource。
  * （均为合成数据，不替代真实地理数据。）
  */
-export async function create3D(containerId, Cesium, geojsonUrl, tilesetUrl) {
+export async function create3D(containerId, Cesium, geojsonUrl, tilesetUrl, tilesetOpts) {
   const viewer = new Cesium.Viewer(containerId, {
     imageryProvider: false,        // 离线：不加载影像（避免 ion 依赖）
     animation: false,
@@ -86,6 +86,14 @@ export async function create3D(containerId, Cesium, geojsonUrl, tilesetUrl) {
   // 烘焙建筑体块经 Cesium3DTileset 加载；dataSource=null（2D 联动守卫已兼容）。
   if (tilesetUrl) {
     const tileset = await Cesium.Cesium3DTileset.fromUrl(tilesetUrl);
+    // P1 opt-in 参数调优（2026-12-21 T-2 裁决①）：仅写显式列出的属性、逐项存在性守卫
+    // （resolutionScale 等属性在个别 Cesium 版本可能不在构造选项内）；tilesetOpts=null
+    // （缺省=基线）时不写任何属性 → 基线行为原样不变。
+    if (tilesetOpts) {
+      for (const k of ["maximumScreenSpaceError", "skipLevelOfDetail", "resolutionScale"]) {
+        if (tilesetOpts[k] !== undefined && k in tileset) tileset[k] = tilesetOpts[k];
+      }
+    }
     viewer.scene.primitives.add(tileset);
     await tileset.readyPromise;                 // 等待 tileset + 首批 tile 就绪
     setObliqueViewSphere(viewer, Cesium, tileset.boundingSphere);
