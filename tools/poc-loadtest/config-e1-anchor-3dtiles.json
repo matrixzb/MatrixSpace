@@ -1,0 +1,18 @@
+{
+  "_comment": "E-1/M1 服务端压测：3D Tiles anchor 档分发管线（100 万栋合成建筑 → 124 叶 b3dm，共 688MB，gen_3dtiles.py 路线 A，2026-12-20）。目标=serve.py（ThreadingHTTPServer，8090）/e1-tiles/anchor/ 路由：①tileset.json 元数据（34KB）②中位叶 tile 内容（tile_0016.b3dm 5.27MB，124 叶中位≈5.3MB）。本地 PoC 硬件档（非 docs/33 Ⅲ级画像生产档），仅服务端 QPS/延迟分位有效；客户端 FPS 另由宿主浏览器 metrics_collector.js 采集。validator -t 校验 0 错 0 警（2026-12-20）。",
+  "targets": [
+    {
+      "name": "anchor-tileset-json",
+      "url": "http://127.0.0.1:8090/e1-tiles/anchor/tileset.json",
+      "method": "GET"
+    },
+    {
+      "name": "anchor-tile-content-median",
+      "url": "http://127.0.0.1:8090/e1-tiles/anchor/tiles/tile_0016.b3dm",
+      "method": "GET"
+    }
+  ],
+  "concurrency_levels": [50, 200, 500, 1000],
+  "duration_sec": 10,
+  "timeout_sec": 30
+}
