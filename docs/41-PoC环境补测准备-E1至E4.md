@@ -104,6 +104,46 @@ E-1 海量分级数据接入方案经 M0 冒烟验证后**落地为自建 3D Til
 - **剩余缺口（2026-12-20 三更新）**：M2 class3 **客户端 FPS 已实测** fps_avg=143.3（宿主 Firefox 161 + RTX 2080 Mobile，3D Tiles 流式「视口内稳态帧率」口径、非全量同屏，docs/39 §六.9）；M1 anchor 档**经项目负责人裁决由更重载档覆盖、不单独实测**（负载严格低于 M2）；余 A-2 多客户端（1~2 台）；
 - **治理边界**：达标阈值须与消费方共设（R-3），AI 不代判达标。
 
+### 3.8 E-1 anchor/class3「只有地球」缺陷 · M4/Safari 阶段一复测记录（2026-12-20 傍晚追加）
+
+**缺陷背景**：M4 上 Safari 打开脚手架 `?tileset=anchor` / `?tileset=class3` 档只有地球、无建筑模型（smoke 档正常）。初步诊断（headless Chrome + CDP 复现，引擎无关）：两档 tileset 内部节点无 content（生成器「纯遍历」设计）且 geometricError 按 ×0.25/层急衰，Cesium 细化停在无 content 的 depth-1 层（SSE < 阈值 16），含 b3dm 的叶子层未触达。操作清单见工作区 `M4-Safari复测清单-anchor-class3.md`（司南编制，数据栏留白待实测）。
+
+**阶段一执行**（2026-12-20 18:10–18:37 CST）：执行授权——项目负责人确认「我当测试者，实测留记录，结论由负责人判」，由 AI 经授权驱动真机 Safari（Apple Events JS + 窗口截图 + performance 资源计数）代执行实测，探针脚本原样执行、输出原样抄录。
+
+| 环境项 | 值 |
+|---|---|
+| 客户端 | Apple Mac mini（M4，型号 Mac16,10）· macOS 27.2.1 · Safari 27.2 · 屏幕 3440×1440 |
+| 接入 | 局域网 → 宿主脚手架 192.168.1.69:8090（`BIND_HOST` 局域网绑定） |
+| canvasH | 1175（anchor/class3 相同） |
+
+**阶段一结果**（修复前）：
+
+| 档位 | 目视 | .b3dm 请求数 | rootSSE | depth1SSE | 阈值 | 探针 verdict |
+|---|---|---|---|---|---|---|
+| smoke（对照） | 正常（蓝色拉伸建筑渲染，「就绪 · 3D Tiles」） | 1 | — | — | — | 对照通过 |
+| anchor | 只有地球、无建筑 | 0 | **-23.78**（负值，原样记录） | 3.88 | 16 | 命中初步诊断（depth-1 SSE < 阈值，细化停在无 content 层） |
+| class3 | 无建筑（灰色地球面铺满视口） | 0 | 36.48 | 5.35 | 16 | 命中初步诊断（同上） |
+
+方法说明：.b3dm 计数取自页内 `performance.getEntriesByType('resource')` 按 `.b3dm` 子串过滤（等价网络面板）；rootGE=1000 / depth1GE=250 与 `gen_3dtiles.py` ×0.25 衰减公式吻合；截图证据 `reports/2026-12-20-phase1-{smoke,anchor,class3}.png`（测试执行端留存，未入库）。
+
+**异常点源码核查（anchor rootSSE 负值，vendored Cesium.js 1.121 实读）**：
+- SSE 公式含雾衰减扣减项：`SSE = [ge×drawingBufferHeight/(distanceToCamera×sseDenominator) − fog(distance,density)×factor] / pixelRatio`；`dynamicScreenSpaceError` **默认开启**（脚手架未覆写，src/ 实查无匹配），factor 默认 24，`fog(d,x)=1−exp(−(d·x)²)` 在本案相机距离下趋近 1；
+- 故 **SSE 负值属设计内可能值**（下界 ≈ −24/pixelRatio），−23.78 非探针故障；
+- **疑点（如实标记）**：anchor（−23.78）与 class3（+36.48）符号相反——两档若同处斜视位读取，anchor 相机更近、SSE 应更高而非更低，矛盾。最可能解释：anchor 探针读取时相机尚未到位（`setObliqueViewSphere` 在 `tileset.readyPromise` 之后才 `setView`，anchor 686.8MB 加载慢，或以「状态就绪」误判「加载完成」读到全球视角瞬态）。**此疑点不动摇缺陷结论**（class3 真机证据决定性；anchor 结构性病灶已在 headless 定距复现 + CDP 拦截因果验证 b3dm 0→40），但**阶段二探针须增加相机位置 + dpr 回读**以杜绝瞬态误读。
+
+**记录一致性待核**：阶段一记录环境栏「Mac mini Mac16,10 · 16GB」与同日 A-2 smoke 留痕（`results-e1-client-fps-macmini-smoke-20261220/README.md`「128GB 统一内存」）不一致，待测试端核实更正（本记录不擅改）。
+
+**项目负责人裁决（2026-12-20）**：
+1. 阶段一验收：**有保留通过**——复现事实认可，前置条件为补做 anchor 档相机状态复核（探针带回读）后方可完整验收；
+2. 修复方案方向：**ge 重调**（内部节点 geometricError 拉平；CDP 拦截已验证 anchor 默认视角 b3dm 0→40；已知副作用：概览视角即下钻较细叶、LOD 收益减弱，class3 5.6GB 档性能表现待实测评估）；
+3. 落档：本记录入 docs/41 §3.8 并推送仓库。
+
+**治理声明**：
+- 本节为 AI 代录，**结论判定权在项目负责人**；阶段一数据为真机实测（非虚构），但 anchor 档负值瞬态疑点已如实标记、待复核；
+- **连带影响（提请负责人复核，AI 不单方改 docs/39）**：M4 实测 canvasH=1175、depth1SSE 仅 3.88/5.35（远低于阈值 16）→ 宿主默认视角大概率 globe-only → 已落档 M2 class3 客户端基线 fps=143.3（docs/39 §六.9 / 本节 §3.7）之有效性存疑，其定性权在项目负责人；
+- 阶段二（修复后复测）前置：ge 重调落地 `poc-env/e1-tilesets/` + anchor 相机状态复核完成；复测任一步骤失败即停、如实上报；
+- 追加式记录（append-only），不改动既有章节结论。
+
 ## 四、E-2 3D Tiles 存储与流式方案（T2.1.2-6 / T2.1.3-3 / P7）
 
 ### 4.1 环境前提（docs/37）
