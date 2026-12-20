@@ -14,6 +14,7 @@ const state = {
   viewer3d: null,
   sync: null,
   sel: null,
+  p1Opts: CONFIG.p1 || null,  // P1 调优开关态（opt-in ?p1=1；null=基线，探针可读）
 };
 
 function $(id) { return document.getElementById(id); }
@@ -106,7 +107,7 @@ async function boot() {
     // 3) 创建双引擎（3D：tilesetUrl 非空走 Cesium3DTileset，否则 GeoJSON 拉伸）
     state.map2d = await create2D("maplibre", geojson, CONFIG.view);
     const { viewer, dataSource, tileset } = await create3D(
-      "cesium", Cesium, CONFIG.data.geojson, CONFIG.data.tilesetUrl);
+      "cesium", Cesium, CONFIG.data.geojson, CONFIG.data.tilesetUrl, CONFIG.p1);
     state.viewer3d = viewer;
     state.tileset = tileset || null;
 
