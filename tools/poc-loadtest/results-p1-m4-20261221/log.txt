@@ -1,0 +1,63 @@
+===== T-2 裁决① P1 调优 M4/Safari 帧率增益复测（class3 同日 A/B） =====
+时间: 2026-12-21 10:44:37 CST
+硬件: Mac16,10  内存: 16GB
+macOS: 27.2.1
+Safari: 27.2
+脚手架: http://192.168.1.69:8090
+口径: 5s rAF 帧数÷elapsed（与 ≈40fps 基线同口径）
+[10:44:37] 请确认 class3 tileset 已在宿主在服（http://192.168.1.69:8090/e1-tiles/class3/tileset.json）；class3 首载 ~5.6GB、每轮 no-store 重流，加载较慢请耐心等待。
+[10:44:37] ===== [base] 打开 http://192.168.1.69:8090/?tileset=class3 =====
+[10:44:40] 就绪（等待 2s）
+--- 探针 [base] ---
+{
+ "camReady": true,
+ "camPitchDeg": -35,
+ "rootSSE": 36.48,
+ "rootGE": 1000,
+ "depth1SSE": 21.38,
+ "depth1GE": 1000,
+ "threshold": 16,
+ "tilesetSkipLOD": false,
+ "p1Opts": null,
+ "href": "http://192.168.1.69:8090/?tileset=class3",
+ "canvasH": 1137,
+ "dpr": 1
+}
+[10:44:50] [base] 基线断言通过（p1Opts=null）
+--- b3dm [base] ---
+{"b3dm":140,"total":164,"status":"就绪 · 3D Tiles（E-1 烘焙建筑体块）· 2D GeoJSON 同源 · PoC 脚手架"}
+[10:44:50] [base] 5s rAF 帧率采集中——请保持本标签页前台…
+--- 帧率 [base] ---
+{"frames":215,"elapsed_sec":5.2,"fps":41.3}
+[10:44:56] 截图: p1m4-base.png
+[10:44:56] ===== [p1] 打开 http://192.168.1.69:8090/?tileset=class3&p1=1 =====
+[10:44:59] 就绪（等待 0s）
+--- 探针 [p1] ---
+{
+ "camReady": true,
+ "camPitchDeg": -35,
+ "rootSSE": 36.48,
+ "rootGE": 1000,
+ "depth1SSE": 21.38,
+ "depth1GE": 1000,
+ "threshold": 16,
+ "tilesetSkipLOD": true,
+ "p1Opts": {
+  "maximumScreenSpaceError": 16,
+  "skipLevelOfDetail": true,
+  "resolutionScale": 1
+ },
+ "href": "http://192.168.1.69:8090/?tileset=class3&p1=1",
+ "canvasH": 1175,
+ "dpr": 1
+}
+[10:45:09] [p1] P1 断言通过（skipLevelOfDetail=true 且 tileset 实际生效）
+--- b3dm [p1] ---
+{"b3dm":143,"total":167,"status":"就绪 · 3D Tiles（E-1 烘焙建筑体块）· 2D GeoJSON 同源 · PoC 脚手架"}
+[10:45:09] [p1] 5s rAF 帧率采集中——请保持本标签页前台…
+--- 帧率 [p1] ---
+{"frames":212,"elapsed_sec":5.21,"fps":40.7}
+[10:45:15] 截图: p1m4-p1.png
+[10:45:15] ===== 完成。输出目录: /Users/wingzb/p1-m4-run =====
+[10:45:15] 判读：base 与 p1 两轮 fps 之差 = P1 在 M4 弱机档的帧率增益（vs ≈40fps 基线）；
+[10:45:15]       结论与落账留项目负责人，测试者只回传事实。请将整个目录回传。
