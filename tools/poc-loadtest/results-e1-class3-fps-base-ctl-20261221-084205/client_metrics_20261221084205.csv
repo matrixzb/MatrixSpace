@@ -1,0 +1,2 @@
+timestamp_utc,duration_sec,visible_sec,hidden_sec,vis_changes,frames,fps_avg,fps_vs_wallclock,long_tasks,long_task_ms_total,js_heap_mb_avg,js_heap_mb_max,fcp_ms,dns_ms,ttfb_ms,domContentLoaded_ms,load_ms
+2026-12-21T00:43:20.700Z,60,60,0,0,7344,122.4,122.4,0,0,None,None,126,0,2,134,508
