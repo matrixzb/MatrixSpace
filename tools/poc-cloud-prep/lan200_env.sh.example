@@ -1,14 +1,18 @@
-# lan200_env.sh.example — 局域网替代环境变量约定模板（192.168.1.200 · docs/41 §十一-G）
+# lan200_env.sh.example — 局域网替代环境变量约定模板（192.168.10.200 · docs/41 §十一-G/H）
 # 用法：cp lan200_env.sh.example lan200_env.sh && 填入真实值 && source lan200_env.sh
-# 口径：192.168.1.200 为**局域网工作站替代、非云目标环境**——报告措辞必须标注此约束。
-#       拆分决策（docs/41 §十一-G）：A-3 上 .200（有条件达标）；A-4 留云（.200 不达标）。
-#       若负责人后续确认口径仅「构建机」（意图 A），本文件 A-3 部分作废、云租赁口径（§十一-F）不受影响。
+# 口径：192.168.10.200 为**局域网工作站替代、非云目标环境**——报告措辞必须标注此约束。
+#       网段迁移（2026-12-21 晚）：192.168.1.x → 192.168.10.0/24（旧段 .200/.69 作废）。
+#       拆分决策（docs/41 §十一-G）：A-3 上 .200（有条件达标）；A-4 原「留云」——
+#       2026-12-21 晚更新：A-4 NAS 替代（.100 SeaweedFS 4.58）部署完成、四档基线全 0 错误，
+#       三态建议=达标（LAN 口径）、待负责人确认（§十一-H）。
 # 注意：lan200_env.sh 含凭据，**不入库**（.gitignore 已排除 .env*；本文件亦请自行确保不提交）
 
-# ===== .200 工作站 / PostgreSQL（A-3 局域网替代角色）=====
-# .200 SSH 用户为 wingzb（非 root；ecs_setup.sh 内 sudo 段需该用户具备 sudo 权限）
-export ECS_HOST="wingzb@192.168.1.200"
-export PGHOST="192.168.1.200"
+# ===== .200 工作站 / PostgreSQL（A-3 局域网替代角色 · 2026-12-21 晚已装妥实测）=====
+# .200 SSH 用户为 wingzb（非 root；sudo 权限经实测可用）
+# 已装：PostgreSQL 18.7 + PostGIS 3.6.2 + pgpointcloud 1.2.5 + plpython3u（apt·Ubuntu 26.04 包名口径）
+#       poc 角色 / matrixspace_poc 库建妥；LAN 监听已开（pg_hba 仅放行 192.168.10.0/24·scram-sha-256）
+export ECS_HOST="wingzb@192.168.10.200"
+export PGHOST="192.168.10.200"
 export PGPORT="5432"
 export PGDATABASE="matrixspace_poc"
 export PGUSER="poc"
@@ -16,15 +20,25 @@ export PGPASSWORD="<本地信任/密码·建议防火墙限源至办公网段>"
 
 # ===== 部署约束（.200 实测·2026-12-21）=====
 # ① 8080 已被「Halogen Console」占用——后续布任何 Web 服务须避开 8080；
-# ② 双有线口 NO-CARRIER（网线未插）、仅 WiFi 在服——A-3 点云基线（数据库角色）不受影响，
-#    但凡涉内网带宽口径的测试（E-2/E-4 类）不得以 .200 WiFi 充数（A-4 不达标根因之一）；
+# ② 评估时点双有线口 NO-CARRIER、仅 WiFi 在服——A-3 点云基线（数据库角色）不受影响，
+#    但凡涉内网带宽口径的测试（E-2/E-4 类）不得以 .200 WiFi 充数（A-4 已改 NAS .100 有线替代，见下节）；
 # ③ 评估时点内存 used 64G / available 58G——**执行 A-3 前先停其他应用释放内存**（负责人已确认此前提），
 #    并以 `free -g` 实测复核 available 后再开测；
 # ④ 磁盘 984G 仅 196G 空闲——A-3 数据盘用量须先 `df -h` 预估，超限即停（盘清理只出扫描报告、不动手）。
 
-# ===== OSS（A-4 · 留云，.200 不承接）=====
-# A-4 评估不达标（196G 空闲装不下 200GB bucket + 100GB 级 tiles；WiFi 口径不满足内网 ≥1Gbps）。
-# 仍按 §十一-F 云租赁下单；资源到位后填入（与 ECS 同地域、内网 -internal endpoint）：
+# ===== NAS 对象存储（A-4 · 2026-12-21 晚部署 · docs/41 §十一-H）=====
+# 若负责人确认 NAS 口径（三态建议=达标·待确认），以本节替代云 OSS（与下节二选一）：
+# 零刻 ME Mini·fnOS·SeaweedFS 4.58（与 E-4 本地基线同二进制）·systemd seaweedfs.service 自启
+# ·数据根 /vol1/seaweedfs（空闲 2.9T）·有线链路实测 1Gbps·四档 s3-baseline 全 0 错误（大对象 ~100MB/s）
+# 凭据仅落 NAS 本机 /vol1/seaweedfs/conf/s3-identity.json（600·不入库·不入记忆）：
+# export OSS_ENDPOINT="http://192.168.10.100:8333"
+# export OSS_BUCKET="matrixspace-poc"
+# export OSS_REGION="us-east-1"          # SeaweedFS 不校验 region·固定占位
+# export OSS_ACCESS_KEY_ID="<NAS conf accessKey·勿写入本文件>"
+# export OSS_SECRET_ACCESS_KEY="<NAS conf secretKey·勿写入本文件>"
+
+# ===== 云 OSS（A-4 备选 · 仅当负责人判定 NAS 口径不足时启用 · §十一-F）=====
+# 资源到位后填入（与 ECS 同地域、内网 -internal endpoint）：
 export OSS_ENDPOINT="https://oss-cn-<region>-internal.aliyuncs.com"
 export OSS_BUCKET="matrixspace-poc-<ts>"
 export OSS_REGION="cn-<region>"
