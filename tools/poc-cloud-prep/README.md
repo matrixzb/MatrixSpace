@@ -48,9 +48,9 @@ python3 e2_tiles_stream_bench.py --gb 100 --concurrency 8 --allow-remote --out r
 | `e2_tiles_stream_bench.py` | OSS 内网上传/并发流式下载吞吐基准 | `--gb` `--object-mb` `--concurrency` `--tiles-dir`（可选真实 b3dm） | boto3（惰性） |
 | `e4_oss_retest.sh` | s3-baseline 四档（64KB/1MB/16MB/128MB）OSS 生产口径复测 | 复用 `tools/poc-storage-bench/storage_bench.py` | storage_bench.py + boto3 |
 | `cloud_env.sh.example` | 环境变量约定模板（云租赁口径） | — | — |
-| `lan200_env.sh.example` | 环境变量约定模板（**局域网替代口径 · 192.168.1.200**，2026-12-21 追加） | — | — |
+| `lan200_env.sh.example` | 环境变量约定模板（**局域网替代口径 · 192.168.10.200 数据库 + 192.168.10.100 NAS**，2026-12-21 追加） | — | — |
 
-## 四、局域网替代口径（192.168.1.200 · 2026-12-21 追加）
+## 四、局域网替代口径（192.168.10.200 数据库服务器 · 2026-12-21 追加）
 
 > 评估全文见 **docs/41 §十一-G**（三态评估 + 拆分决策）；本节为执行速查。
 
@@ -59,8 +59,8 @@ python3 e2_tiles_stream_bench.py --gb 100 --concurrency 8 --allow-remote --out r
 | 角色 | 判定 | 要点 |
 |---|---|---|
 | A 常规环境构建机（B-1/B-2） | **达标** | 32C/122G 编译余量充足；见 `tools/poc-normal-env/prep_build_env.sh` |
-| B-A3 Ⅲ级体量点云基线 | **有条件达标** | 前提①停他应用释放内存（负责人已确认可释放 64G）②C-3 先小体量探针再外推 ③报告标「局域网工作站替代、非云目标环境」 |
-| B-A4 100GB 级对象存储 | **不达标** | 196G 空闲 + WiFi 口径不满足内网 ≥1Gbps——**留云租赁**，.200 不承接 |
+| B-A3 Ⅲ级体量点云基线 | **有条件达标** | 前提①停他应用释放内存（负责人已确认可释放 64G）②C-3 先小体量探针再外推 ③报告标「局域网工作站替代、非云目标环境」；**12-21 晚更新**：.200 已装 PG 18.7 + PostGIS 3.6.2 + pointcloud 1.2.5、沙箱登录实测 OK（docs/41 §十一-H.1） |
+| B-A4 100GB 级对象存储 | **不达标**（.200 不承接）→ **12-21 晚更新**：NAS 192.168.10.100 SeaweedFS 已部署、四档基线全 0 错误——三态建议=**达标（LAN 口径）**待负责人确认，见 §五 与 docs/41 §十一-H |
 
 **用法（A-3 上 .200）**：
 
@@ -83,7 +83,28 @@ python3 e3_pointcloud_baseline.py --points $E3_POINTS --allow-remote --out resul
 
 **部署约束速记**：避开 8080；涉内网带宽口径的测试（E-2/E-4 类）不得以 .200 WiFi 充数；数据盘用量先 `df -h` 预估、超限即停；盘清理只出扫描报告、不动手。
 
-## 五、口径与治理声明
+## 五、NAS 对象存储口径（192.168.10.100 · 2026-12-21 晚追加）
+
+> 部署与实测记录见 **docs/41 §十一-H**（H.1 .200 PG 记录 / H.2 .100 部署+四档表 / H.3 三态建议 / H.4 文档影响）；本节为执行速查。
+
+**口径概要**：零刻 ME Mini NAS（fnOS）`192.168.10.100`，有线链路 1Gbps（enp2s0），`/vol1` 空闲约 2.9T；**SeaweedFS 4.58** 四进程部署（master 9333 / volume 8080 / filer 8888 / S3 网关 8333，systemd `seaweedfs.service` 自启，二进制与 E-4 本地基线同源），bucket `matrixspace-poc`。**s3-baseline 四档复测全 0 错误**：64KB put 373.1 ops/s·23.3MB/s ／ 1MB put 90.9 ops/s·91.0MB/s ／ 16MB put 6.3 ops/s·101.5MB/s ／ 128MB put 0.8 ops/s·97.7MB/s（大对象 ≈100MB/s ≈ 800Mbps；get 同量级略高）；留痕 `results-nas-e4-20261221-233944/`（工作区）。
+
+**三态建议（AI 代录 · 待负责人确认，AI 不代签）**：H-3 容量 ≥200GB ✅（/vol1 空 2.9T）／H-4 内网 ≥1Gbps 有线 ✅／S-4 S3 兼容端点 ✅ → **A-4 = 达标（LAN 口径）**；若负责人确认 NAS 口径够用，**云租赁（§十一-F，350~700 元）可整体取消**；若不足，按本包 §一 下单。
+
+**服务管理（.100 上执行）**：
+
+```bash
+systemctl status seaweedfs          # 服务状态（Type=oneshot · RemainAfterExit=yes）
+sudo systemctl restart seaweedfs    # 重启四进程
+tail -n 50 /vol1/seaweedfs/logs/master.log   # 四进程日志（master/volume/filer/s3）
+# S3 凭据：/vol1/seaweedfs/conf/s3-identity.json（权限 600 · 仅落 NAS 本机，勿写入仓库/记忆）
+```
+
+**用法（A-4 复测 / E-2 走 NAS）**：`lan200_env.sh.example` 已内置 NAS 节（`OSS_ENDPOINT="http://192.168.10.100:8333"` ／ `OSS_BUCKET="matrixspace-poc"` ／ `OSS_REGION="us-east-1"` 占位）；四档复测 `bash e4_oss_retest.sh`，E-2 流式基准 `python3 e2_tiles_stream_bench.py --gb 100 --allow-remote`。
+
+**fnOS 权限坑（已踩平·必读）**：`/vol1` 下新建目录默认权限 000（ssh umask 0022 下 mkdir 仍产 000），weed 按 stat 权限位不足拒启「-mdir Not writable」——修复 = `chmod 755` 全部目录/文件 + 启动脚本头部插入 `umask 022`。
+
+## 六、口径与治理声明
 
 1. **回环护栏**：storage_bench.py 默认拒绝非回环 endpoint；本包脚本面向**已授权云资源**，显式传 `--allow-remote`（与既有护栏语义一致：授权后放行）。
 2. **合成数据**：e2/e3 的载荷生成均为 SYNTHETIC（固定 seed 可复现），报告 JSON 内含 `synthetic: true` 标注；**合成数据仅验证机制/链路/容量，不替代真实数据样本（C-3）与生产性能**。
