@@ -47,9 +47,43 @@ python3 e2_tiles_stream_bench.py --gb 100 --concurrency 8 --allow-remote --out r
 | `e3_pointcloud_baseline.py` | Ⅲ级体量点云导入吞吐 + 空间查询延迟基线 | `--points`（必填·待 C-3）`--bbox` `--iters` | psycopg2（惰性·缺失提示 pip） |
 | `e2_tiles_stream_bench.py` | OSS 内网上传/并发流式下载吞吐基准 | `--gb` `--object-mb` `--concurrency` `--tiles-dir`（可选真实 b3dm） | boto3（惰性） |
 | `e4_oss_retest.sh` | s3-baseline 四档（64KB/1MB/16MB/128MB）OSS 生产口径复测 | 复用 `tools/poc-storage-bench/storage_bench.py` | storage_bench.py + boto3 |
-| `cloud_env.sh.example` | 环境变量约定模板 | — | — |
+| `cloud_env.sh.example` | 环境变量约定模板（云租赁口径） | — | — |
+| `lan200_env.sh.example` | 环境变量约定模板（**局域网替代口径 · 192.168.1.200**，2026-12-21 追加） | — | — |
 
-## 四、口径与治理声明
+## 四、局域网替代口径（192.168.1.200 · 2026-12-21 追加）
+
+> 评估全文见 **docs/41 §十一-G**（三态评估 + 拆分决策）；本节为执行速查。
+
+**判定摘要**：
+
+| 角色 | 判定 | 要点 |
+|---|---|---|
+| A 常规环境构建机（B-1/B-2） | **达标** | 32C/122G 编译余量充足；见 `tools/poc-normal-env/prep_build_env.sh` |
+| B-A3 Ⅲ级体量点云基线 | **有条件达标** | 前提①停他应用释放内存（负责人已确认可释放 64G）②C-3 先小体量探针再外推 ③报告标「局域网工作站替代、非云目标环境」 |
+| B-A4 100GB 级对象存储 | **不达标** | 196G 空闲 + WiFi 口径不满足内网 ≥1Gbps——**留云租赁**，.200 不承接 |
+
+**用法（A-3 上 .200）**：
+
+```bash
+# 0. 环境约定：复制 lan200_env.sh.example 为 lan200_env.sh 填入真实值后 source
+source lan200_env.sh
+
+# 1. 前置：停 .200 上其他应用释放内存，复核 available（须远大于预估数据量）
+ssh $ECS_HOST 'free -g && df -h'
+
+# 2. 装 PG + PostGIS + pgpointcloud（与云口径同脚本；.200 用户为 wingzb 非 root，sudo 段需相应权限）
+ssh $ECS_HOST 'bash -s' < ecs_setup.sh
+
+# 3. E-3 Ⅲ级体量点云基线——先小体量探针（--points 100000）实测单点成本，再按 C-3 确认值外推
+python3 e3_pointcloud_baseline.py --points 100000 --allow-remote --out results-lan-e3-probe-<ts>
+python3 e3_pointcloud_baseline.py --points $E3_POINTS --allow-remote --out results-lan-e3-<ts>
+```
+
+**口径标注（必须写入报告）**：「**局域网工作站替代、非云目标环境**」——.200 为办公工作站（WiFi 在服、双有线口未插线、8080 被 Halogen Console 占用、磁盘空闲仅 196G），其结果**不替代云/生产环境性能结论**，仅用于Ⅲ级体量机制与容量验证。
+
+**部署约束速记**：避开 8080；涉内网带宽口径的测试（E-2/E-4 类）不得以 .200 WiFi 充数；数据盘用量先 `df -h` 预估、超限即停；盘清理只出扫描报告、不动手。
+
+## 五、口径与治理声明
 
 1. **回环护栏**：storage_bench.py 默认拒绝非回环 endpoint；本包脚本面向**已授权云资源**，显式传 `--allow-remote`（与既有护栏语义一致：授权后放行）。
 2. **合成数据**：e2/e3 的载荷生成均为 SYNTHETIC（固定 seed 可复现），报告 JSON 内含 `synthetic: true` 标注；**合成数据仅验证机制/链路/容量，不替代真实数据样本（C-3）与生产性能**。
