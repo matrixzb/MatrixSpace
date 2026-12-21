@@ -1,0 +1,18 @@
+{
+ "camReady": true,
+ "camPitchDeg": -35,
+ "rootSSE": 37.45,
+ "rootGE": 1000,
+ "depth1SSE": 21.95,
+ "depth1GE": 1000,
+ "threshold": 16,
+ "tilesetSkipLOD": true,
+ "p1Opts": {
+  "maximumScreenSpaceError": 16,
+  "skipLevelOfDetail": true,
+  "resolutionScale": 1
+ },
+ "href": "http://127.0.0.1:8090/?tileset=class3&p1=1",
+ "canvasH": 573,
+ "dpr": 1.3636363636363635
+}
