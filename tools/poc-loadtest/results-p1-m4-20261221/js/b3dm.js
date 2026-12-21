@@ -1,0 +1,1 @@
+(()=>{const rs=performance.getEntriesByType('resource');const st=window.__POC_STATE__||{};return JSON.stringify({b3dm:rs.filter(e=>e.name.includes('.b3dm')).length,total:rs.length,status:(document.getElementById('status')||{}).textContent||null})})()
