@@ -1,0 +1,25 @@
+[08:42:05] ===== T-2 P1 调优宿主帧率增益复测 =====
+[08:42:05] 变体=base-ctl（对照组：基线参数）  档位=class3  窗口=60s  输出=/home/wingzb/WorkBuddy/spaces/2026_12_16_12-49-21/MatrixSpace/tools/poc-loadtest/results-e1-class3-fps-base-ctl-20261221-084205
+[08:42:05] ⚠️ 请保持 Firefox 窗口前台可见、勿切换窗口/最小化（后台 RAF 停摆会污染帧率）
+[08:42:05]   date: 2026-12-21T08:42:05.248811
+[08:42:05]   variant: base-ctl  url: http://127.0.0.1:8090/?tileset=class3
+[08:42:05]   host: wingzb-OMEN-by-HP-Laptop-15-dh0xxx  Linux-7.0.0-48-generic-x86_64-with-glibc2.43
+[08:42:05]   python: 3.14.4
+[08:42:05]   gpu: NVIDIA GeForce RTX 2080 with Max-Q Design, 580.196.07, 939 MiB, 8192 MiB
+[08:42:05]   firefox(tarball): Mozilla Firefox 161.0
+[08:42:05]   geckodriver: /home/wingzb/poc-tools/geckodriver-ff161
+[08:42:05] 脚手架在服确认 OK
+[08:42:08] Firefox 会话已建立: 67acd41c-c44…
+[08:42:08] 已打开 http://127.0.0.1:8090/?tileset=class3，等待就绪（最长 300s，class3 流式加载较慢）…
+[08:42:10] 就绪（等待 2s）
+[08:42:20] 探针: camReady=True depth1SSE=21.95 depth1GE=1000 threshold=16 tilesetSkipLOD=False p1Opts=None
+[08:42:20] 对照组断言通过（基线参数·p1Opts=null）
+[08:42:20] 采集前 b3dm=225 / 资源总数=250
+[08:42:20] POCMetrics 采集开始，60s 后停止——期间请保持本窗口前台
+[08:43:20] ===== 采集完成 =====
+[08:43:20] fps_avg=122.4  frames=7344  visible_sec=60  hidden_sec=0  vis_changes=0
+[08:43:20] b3dm: 采集前 225 → 采集后 225（窗口内增量 0）
+[08:43:20] 数据有效性: 可见性诊断通过（hidden≈0/无切换）
+[08:43:20] 对照基线：T-1 默认参数 fps_avg=112.5（docs/39 §6.11·同环境同协议）——增益 = 本轮 fps_avg − 112.5（判读留项目负责人，AI 不代判）
+[08:43:20] 产出目录: /home/wingzb/WorkBuddy/spaces/2026_12_16_12-49-21/MatrixSpace/tools/poc-loadtest/results-e1-class3-fps-base-ctl-20261221-084205
+[08:43:20] 请将整个目录回传（或就地留档），判读与落账决策留项目负责人。
