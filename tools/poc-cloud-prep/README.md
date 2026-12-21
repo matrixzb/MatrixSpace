@@ -1,0 +1,57 @@
+# poc-cloud-prep — 云租赁到位准备包（判据 3 硬阻塞 A-3/A-4 解锁后一键开测）
+
+> MatrixSpace PoC · 判据 3 闭环准备 ｜ 编制：司南（AI 产品经理）｜ 2026-12-21
+> **定位**：docs/41 §十一-F 云租赁方案（项目负责人 2026-12-19 拍板：阿里云单平台 + 按量 + 单节点）的资源**到位后**，本包提供下单核对清单、到位首日序列与补测脚本入口。**资源未到位前本包不产生任何实测数据**；脚本产出的合成载荷一律标 SYNTHETIC，仅验证传输链路与机制，**不替代真实数据与生产性能**。
+
+## 一、下单核对清单（对应 docs/41 §十一-F）
+
+| 资源 | 规格 | 决策口径 | 核对要点 |
+|---|---|---|---|
+| A-3 数据库服务器 | ECS 通用型 32C128G（g8i，AMD 版 g8a 再省 5~15%）+ ESSD 云盘 | **单节点**（不做主备；PoC 目标为容量验证非高可用） | ① 与 OSS **同地域**；② 数据盘容量待 C-3 Ⅲ级体量画像确认（暂按 500GB ESSD 占位，到位前可调整）；③ 按量付费 |
+| A-4 对象存储 | OSS 标准存储 200GB（与 ECS 同地域） | 同地域 = ECS↔OSS 内网流量免费 | ① 记录 **内网 endpoint**（`-internal` 后缀）供脚本使用；② 创建 RAM 子账号仅授本 bucket 读写 |
+| A-1/A-2 渲染客户端 | 宿主 GPU 跑法（成本≈0） | **不上云**——客户端 FPS 一律宿主/M4 实测（A-1 跑法见 docs/41 §十一-F） | 云 ECS 不跑浏览器 FPS（无 GPU 桌面需求） |
+
+**费用口径**（docs/41 §十一-F，2026-12 行情）：ECS 32C128G 约 8 元/时 × 40~80 小时 + OSS 200GB ≈ 18 元/月 ≈ **合计 350~700 元**（5~10 测试日、每日 6~8 小时假设）；实际以官网活动价为准。
+**合规提示**：PoC 用合成/非敏感数据，商业公有云做验证环境无问题；若后续有信创/政务云硬性要求，**生产环境**应走信创云，不适合短期 PoC（决策提示留项目负责人）。
+
+## 二、到位首日序列（建议顺序）
+
+```bash
+# 0. 环境约定：复制 cloud_env.sh.example 为 cloud_env.sh 填入真实值后 source
+source cloud_env.sh
+
+# 1. 连通性与规格核验（ECS 上）
+ssh $ECS_HOST 'nproc && free -g && df -h'   # 应见 32C / 128G / 数据盘挂载
+
+# 2. 一键装 PG + PostGIS + pgpointcloud + Python 依赖（ECS 上）
+bash ecs_setup.sh
+
+# 3. E-3 Ⅲ级体量点云基线（容量/导入吞吐/查询延迟；体量参数待 C-3 确认）
+python3 e3_pointcloud_baseline.py --points <Ⅲ级体量画像确认值> --allow-remote --out results-cloud-e3-<ts>
+
+# 4. E-4 OSS 生产口径复测（s3-baseline 四档·内网 endpoint·--allow-remote 已授权口径）
+bash e4_oss_retest.sh
+
+# 5. E-2 100GB 级 3D Tiles 内网流式基准（带宽/并发流式；可用真实 tileset 目录叠加真实语义）
+python3 e2_tiles_stream_bench.py --gb 100 --concurrency 8 --allow-remote --out results-cloud-e2-<ts>
+#   真实语义叠加（可选）：--tiles-dir <本地 e1-tiles 目录> 上传真实 b3dm 而非合成载荷
+
+# 6. 留痕回写：各 results-cloud-* 目录 → tools/poc-loadtest/ 或 docs/41 指定留痕规范 → 回写 docs/39 → 提请项目负责人确认（AI 不代签）
+```
+
+## 三、脚本清单
+
+| 脚本 | 用途 | 关键参数 | 依赖 |
+|---|---|---|---|
+| `ecs_setup.sh` | ECS 一键装 PostgreSQL + PostGIS + pgpointcloud + psycopg2/boto3 | apt 包优先、源码 PGXS 兜底 | root/sudo |
+| `e3_pointcloud_baseline.py` | Ⅲ级体量点云导入吞吐 + 空间查询延迟基线 | `--points`（必填·待 C-3）`--bbox` `--iters` | psycopg2（惰性·缺失提示 pip） |
+| `e2_tiles_stream_bench.py` | OSS 内网上传/并发流式下载吞吐基准 | `--gb` `--object-mb` `--concurrency` `--tiles-dir`（可选真实 b3dm） | boto3（惰性） |
+| `e4_oss_retest.sh` | s3-baseline 四档（64KB/1MB/16MB/128MB）OSS 生产口径复测 | 复用 `tools/poc-storage-bench/storage_bench.py` | storage_bench.py + boto3 |
+| `cloud_env.sh.example` | 环境变量约定模板 | — | — |
+
+## 四、口径与治理声明
+
+1. **回环护栏**：storage_bench.py 默认拒绝非回环 endpoint；本包脚本面向**已授权云资源**，显式传 `--allow-remote`（与既有护栏语义一致：授权后放行）。
+2. **合成数据**：e2/e3 的载荷生成均为 SYNTHETIC（固定 seed 可复现），报告 JSON 内含 `synthetic: true` 标注；**合成数据仅验证机制/链路/容量，不替代真实数据样本（C-3）与生产性能**。
+3. **不虚构**：脚本只输出实测值；未执行项保持空白；量化阈值设定（C-2）与 Ⅲ级体量画像（C-3）留项目负责人。
+4. **落账**：补测完成后留痕 → 回写 docs/39 → 提请项目负责人确认子任务状态；AI 不代签、不代判达标。
