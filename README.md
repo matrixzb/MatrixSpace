@@ -102,7 +102,7 @@
 - [43-PoC环境确认函件（作废）](docs/43-PoC环境确认函件（作废）.md) 原《甲方 PoC 环境确认函件》**已作废**（2026-12-18 项目定位修正：自主研发时期无甲方，函件失去受函方）；编号保留占位，替代口径见 docs/37（环境准备）与 docs/41（补测准备）
 - [44-法务意见请求单-许可证合规](docs/44-法务意见请求单-许可证合规.md) 工作文档（不占台账）：G2 判据 2 前置——汇总需法务定性事项 Q-1~Q-7（红线 R-1~R-4 处置 / Copyleft 使用纪律 / 传染风险评估口径 / OpenMetadata 替代），**意见栏留白，AI 不代签、不代填结论**；法务意见出具后回填 docs/17 §七-4
 - [45-SEC复核材料包-Copyleft使用纪律](docs/45-SEC复核材料包-Copyleft使用纪律.md) 工作文档（不占台账）：G2 判据 2 前置——Copyleft 组件清单（docs/17 §四）+ 纪律在 docs/23 落位 + L-4/L-5 待核点，**复核意见栏留白，AI 不代签**；SEC 复核出具后回填 docs/23 §四
-- [46-G2技术评审材料包](docs/46-G2技术评审材料包.md) 2.4.1 备审材料（工作文档，不占台账）：G2 四判据核对（wbs.json 原文）+ 材料索引 + 前置确认项状态（判据 2 法务/SEC、判据 3 E-1~E-4、判据 4 2.2.2）+ 待决策/通报事项 D-1~D-6 + 120 分钟议程模板 + 评审结论记录留白（**AI 不代签，2.4.1/2.2.x 保持 todo**）
+- [46-G2技术评审材料包](docs/46-G2技术评审材料包.md) 2.4.1 备审材料（工作文档，不占台账）：G2 四判据核对（wbs.json 原文）+ 材料索引 + 前置确认项状态（判据 2 法务/SEC、判据 3 E-1~E-4、判据 4 2.2.2）+ 待决策/通报事项 D-1~D-6 + 120 分钟议程模板 + 评审结论记录留白（**AI 不代签，2.4.1/2.2.x 保持 todo**）；12-21 同步：客户端 FPS 两档闭环（T-1 112.5 / P1 宿主不可分辨于噪声 / P1 M4 ≈0·docs/39 v1.12）+ 剩余硬阻塞收敛为云租赁 A-3/A-4 + B-1/B-2 + 准备包 tools/poc-cloud-prep / tools/poc-normal-env 备妥
 - [47-平台能力目录与能力下沉清单-2.2.2预起草](docs/47-平台能力目录与能力下沉清单-2.2.2预起草.md) 2.2.2 预起草稿（工作文档，不占台账）：46 个 MS 编号逐项下沉判定（A 做进平台 41 / B 演进预留 5 / C 留给应用 Won't 8 + 剥离 B-1~B-8）+ 架构落位对齐 docs/38 v1.0 §五 + G2 判据 4 对照 + 待确认事项（**AI 不代签，2.2.2 保持 todo**）
 - [48-平台应用职责边界说明-2.2.3预起草](docs/48-平台应用职责边界说明-2.2.3预起草.md) 2.2.3 预起草稿（工作文档，不占台账）：三不做总原则 + 三方责任矩阵（应用生命周期展开）+ 共建/复用模式（9 类参照应用·G1 闭环 / MVP 首验证=地下管线 / 能力清单冻结节奏）+ 接口契约概要（docs/38 §7.3）+ CCB 变更管理（**依赖 docs/47 定稿联动，AI 不代签，2.2.3 保持 todo**）
 - [项目进度看板](pm/README.md) ⭐ 交互式任务看板（双击 `pm/index.html` 即可打开，无需联网）
@@ -117,6 +117,8 @@
 | [`tools/poc-2d3d-scaffold/`](tools/poc-2d3d-scaffold/) | Cesium+MapLibre 二三维联动脚手架（2D↔3D 切换/视口联动/选择联动，零构建，CDN/离线双模式） | ✅ 本地实机验证通过（2026-12-18：切换/联动/选择/图层开关实测；修复 4 处缺陷 + vendor 完整性；海量压测待 PoC 环境） |
 | [`tools/poc-loadtest/`](tools/poc-loadtest/) | 压测脚本框架（loadtest.py 服务端 QPS/延迟分位 + metrics_collector.js 客户端 FPS/首屏/内存 + mock_server.py 自测） | ✅ 端到端实测通过（客户端指标采集已留痕 browser-metrics） |
 | [`tools/poc-storage-bench/`](tools/poc-storage-bench/) | 存储压测脚本（storage_bench.py：fs 基线零依赖可即跑 + PostGIS 导入/查询 + S3 读写，缺驱动优雅降级 + 回环安全护栏 + Ⅲ级分区 schema 模板；duckdb_bench.py：GeoParquet+DuckDB 对照基准） | ✅ fs/PostGIS 本地实测通过（anchor 149 万 + class3 1024 万条，docs/39）；DuckDB 对照实测通过；S3/pgpointcloud 待 PoC 环境 |
+| [`tools/poc-cloud-prep/`](tools/poc-cloud-prep/) | 云租赁到位准备包（下单清单 + ECS 一键装 PG/PostGIS/pgpointcloud + E-2/E-3/E-4 补测脚本 + env 约定） | 🟡 12-21 备妥·待云资源到位执行（docs/41 §十一-F） |
+| [`tools/poc-normal-env/`](tools/poc-normal-env/) | 常规环境构建包（B-1 3dtiles CLI 补建步骤 + B-2 pg2b3dm 步骤 + verify_b1_b2.sh 核验清单） | 🟡 12-21 备妥·待项目组常规环境执行（docs/41 §十一-B） |
 
 > 合成数据与压测结果一律放 `data/derived/`（.gitignore 已排除），不入仓库。工具治理详见各目录 README 与 docs/36 §八。
 
