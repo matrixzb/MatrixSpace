@@ -8,10 +8,10 @@
   - 查询延迟含网络往返（云内网口径），与宿主本地口径不直接横比；
   - 只输出实测值，不虚构；未确认参数（Ⅲ级体量/阈值 C-2）留项目负责人。
 依赖：psycopg2（惰性导入，缺失提示 pip install psycopg2-binary）。
-用法：python3 e3_pointcloud_baseline.py --points 50000000 [--bbox "113.0,23.0,113.5,23.5"] [--iters 20] [--out results-cloud-e3-<ts>]
+用法：python3 e3_pointcloud_baseline.py --points 50000000 [--work-mem 256MB] [--bbox "113.0,23.0,113.5,23.5"] [--iters 20] [--out results-cloud-e3-<ts>]
 """
 from __future__ import annotations
-import argparse, json, os, random, sys, time
+import argparse, json, os, random, re, sys, time
 
 def die(msg): print(f"[e3] {msg}", file=sys.stderr); sys.exit(1)
 
@@ -75,6 +75,8 @@ def main():
     ap.add_argument("--batch", type=int, default=50000, help="批量插入行数（默认 50000）")
     ap.add_argument("--iters", type=int, default=20, help="查询迭代次数（默认 20）")
     ap.add_argument("--validate-sample", type=int, default=10000, help="pc_validate 抽样行数（默认 10000）")
+    ap.add_argument("--work-mem", default="256MB",
+                    help="会话级 work_mem（默认 256MB·避免 5000 万点档 lossy bitmap recheck；格式 ^\\d+(kB|MB|GB)$）")
     ap.add_argument("--host", default=os.environ.get("PGHOST", "127.0.0.1"))
     ap.add_argument("--port", type=int, default=int(os.environ.get("PGPORT", "5432")))
     ap.add_argument("--dbname", default=os.environ.get("PGDATABASE", "matrixspace_poc"))
@@ -87,8 +89,12 @@ def main():
     ap.add_argument("--out", default="results-cloud-e3", help="结果输出目录")
     a = ap.parse_args()
     if a.points <= 0: die("--points 必须为正整数")
+    if not re.fullmatch(r"\d+(kB|MB|GB)", a.work_mem):
+        die("--work-mem 格式须为 ^\\d+(kB|MB|GB)$（如 256MB）")
 
     conn = get_conn(a); cur = conn.cursor()
+    cur.execute(f"SET work_mem = '{a.work_mem}'")
+    print(f"[e3] 会话 work_mem = {a.work_mem}")
     cur.execute("CREATE EXTENSION IF NOT EXISTS pointcloud")
     cur.execute("DROP TABLE IF EXISTS pc_baseline")
     cur.execute("CREATE TABLE pc_baseline (id bigserial PRIMARY KEY, pc pcpoint)")
@@ -174,7 +180,7 @@ def main():
         "query_iters": a.iters if opred else 0,
         "validate_sample_rows": vs_rows, "validate_invalid": invalid,
         "validate_available": has_validate,
-        "bbox": a.bbox, "seed": a.seed,
+        "bbox": a.bbox, "seed": a.seed, "work_mem": a.work_mem,
         "note": "SYNTHETIC 合成点·仅容量/机制/基线验证·不替代真实数据(C-3)与生产性能；延迟含网络往返",
         "context": "192.168.10.200 局域网工作站替代、非云目标环境（docs/41 §十一-G/H）",
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
