@@ -1,0 +1,22 @@
+{
+ "duration_sec": 60.01,
+ "fcp_ms": 115,
+ "fps_avg": 115,
+ "fps_vs_wallclock": 115,
+ "frames": 6903,
+ "hidden_sec": 0,
+ "js_heap_mb_avg": null,
+ "js_heap_mb_max": null,
+ "long_task_ms_total": 0,
+ "long_tasks": 0,
+ "navigation": {
+  "dns_ms": 0,
+  "domContentLoaded_ms": 120,
+  "load_ms": 490,
+  "ttfb_ms": 1
+ },
+ "timestamp_utc": "2026-12-21T00:31:17.968Z",
+ "ua": "Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0",
+ "vis_changes": 0,
+ "visible_sec": 60
+}
