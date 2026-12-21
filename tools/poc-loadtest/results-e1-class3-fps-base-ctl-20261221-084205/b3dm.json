@@ -1,0 +1,12 @@
+{
+ "before": {
+  "b3dm": 225,
+  "total": 250,
+  "status": "就绪 · 3D Tiles（E-1 烘焙建筑体块）· 2D GeoJSON 同源 · PoC 脚手架"
+ },
+ "after": {
+  "b3dm": 225,
+  "total": 250,
+  "status": "当前：3D（Cesium）· 同源 GeoJSON · 可点选要素联动 2D"
+ }
+}
