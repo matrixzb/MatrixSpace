@@ -30,8 +30,18 @@ def get_conn(a):
         die(f"连接失败: {e}")
 
 def probe_pcpoint(cur):
-    """运行时探测 pcpoint 构造方式（不臆测函数签名）：pc_makepoint → geometry cast。"""
-    for expr in ("pc_makepoint(%s,%s,%s,4326)", "ST_SetSRID(ST_MakePoint(%s,%s,%s),4326)::pcpoint"):
+    """运行时探测 pcpoint 构造方式（不臆测函数签名）。
+
+    候选顺序：pc_makepoint(x,y,z,srid) → geometry cast → pc_makepoint(pcid, ARRAY[x,y,z])
+    （末者为 pgpointcloud 1.2 PC/1.1 schema 口径，需 pointcloud_formats 已注册 schema）。
+    """
+    cur.execute("SELECT pcid FROM pointcloud_formats ORDER BY pcid LIMIT 1")
+    row = cur.fetchone()
+    pcid = row[0] if row else None
+    candidates = ["pc_makepoint(%s,%s,%s,4326)", "ST_SetSRID(ST_MakePoint(%s,%s,%s),4326)::pcpoint"]
+    if pcid is not None:
+        candidates.append(f"pc_makepoint({pcid}, ARRAY[%s,%s,%s])")
+    for expr in candidates:
         try:
             cur.execute("SAVEPOINT probe_sp")
             cur.execute(f"SELECT {expr}::pcpoint IS NOT NULL", (1.0, 1.0, 0.0))
@@ -42,16 +52,20 @@ def probe_pcpoint(cur):
     return None
 
 def probe_predicate(cur):
-    """运行时探测空间谓词（POINT 索引配套）：pc && geom → pc @ geom。"""
-    for op in ("&&", "@"):
-        try:
-            cur.execute("SAVEPOINT probe_sp")
-            cur.execute("SELECT count(*) FROM pc_baseline WHERE pc " + op + " ST_MakeEnvelope(%s,%s,%s,%s,4326)",
-                        (113.0, 23.0, 113.1, 23.1))
-            cur.execute("ROLLBACK TO SAVEPOINT probe_sp"); cur.execute("RELEASE SAVEPOINT probe_sp")
-            return op
-        except Exception:
-            cur.execute("ROLLBACK TO SAVEPOINT probe_sp")
+    """运行时探测空间谓词（不臆测算子/类型转换）：
+    pc && geom → pc @ geom → (pc::geometry) && geom → (pc::geometry) @ geom。
+    返回 (lhs, op)；lhs='pc' 为原生 pcpoint 算子，lhs='pc::geometry' 为 pointcloud_postgis 转换口径。
+    """
+    for lhs in ("pc", "(pc::geometry)"):
+        for op in ("&&", "@"):
+            try:
+                cur.execute("SAVEPOINT probe_sp")
+                cur.execute(f"SELECT count(*) FROM pc_baseline WHERE {lhs} {op} ST_MakeEnvelope(%s,%s,%s,%s,4326)",
+                            (113.0, 23.0, 113.1, 23.1))
+                cur.execute("ROLLBACK TO SAVEPOINT probe_sp"); cur.execute("RELEASE SAVEPOINT probe_sp")
+                return (lhs, op)
+            except Exception:
+                cur.execute("ROLLBACK TO SAVEPOINT probe_sp")
     return None
 
 def main():
@@ -98,8 +112,19 @@ def main():
     import_sec = time.time() - t0
     print(f"[e3] 导入 {a.points} 点耗时 {import_sec:.1f}s → {a.points / import_sec:,.0f} rows/s")
 
-    cur.execute("CREATE INDEX pc_baseline_idx ON pc_baseline USING POINT(pc)")
+    index_ddl = None
+    for ddl in ("CREATE INDEX pc_baseline_idx ON pc_baseline USING POINT(pc)",
+                "CREATE INDEX pc_baseline_idx ON pc_baseline USING GIST((pc::geometry))"):
+        try:
+            cur.execute("SAVEPOINT probe_idx")
+            cur.execute(ddl)
+            cur.execute("RELEASE SAVEPOINT probe_idx")
+            index_ddl = ddl
+            break
+        except Exception:
+            cur.execute("ROLLBACK TO SAVEPOINT probe_idx")
     conn.commit()
+    print(f"[e3] 索引: {index_ddl or '（无可用空间索引·查询基线为顺序扫描）'}")
     cur.execute("SELECT pg_size_pretty(pg_total_relation_size('pc_baseline')), pg_total_relation_size('pc_baseline')")
     size_pretty, size_bytes = cur.fetchone()
     raw_est = a.points * 24  # 3×float8 未压缩参考上界
@@ -108,9 +133,10 @@ def main():
 
     query_lat = []
     if opred:
+        lhs, op = opred
         for _ in range(a.iters):
             t = time.time()
-            cur.execute(f"SELECT count(*) FROM pc_baseline WHERE pc {opred} ST_MakeEnvelope(%s,%s,%s,%s,4326)",
+            cur.execute(f"SELECT count(*) FROM pc_baseline WHERE {lhs} {op} ST_MakeEnvelope(%s,%s,%s,%s,4326)",
                         (minx, miny, minx + (maxx - minx) / 10, miny + (maxy - miny) / 10))
             cur.fetchone()
             query_lat.append((time.time() - t) * 1000)
@@ -121,11 +147,17 @@ def main():
     else:
         p50 = p95 = None
 
+    cur.execute("SELECT 1 FROM pg_proc WHERE proname = 'pc_validate'")
+    has_validate = cur.fetchone() is not None
     cur.execute("SELECT count(*) FROM (SELECT pc FROM pc_baseline LIMIT %s) s", (a.validate_sample,))
     vs_rows = cur.fetchone()[0]
-    cur.execute("SELECT count(*) FROM (SELECT pc FROM pc_baseline LIMIT %s) s WHERE NOT pc_validate(pc)", (vs_rows,))
-    invalid = cur.fetchone()[0]
-    print(f"[e3] pc_validate 抽样 {vs_rows} 行·无效 {invalid}")
+    if has_validate:
+        cur.execute("SELECT count(*) FROM (SELECT pc FROM pc_baseline LIMIT %s) s WHERE NOT pc_validate(pc)", (vs_rows,))
+        invalid = cur.fetchone()[0]
+        print(f"[e3] pc_validate 抽样 {vs_rows} 行·无效 {invalid}")
+    else:
+        invalid = None
+        print(f"[e3] pc_validate 函数不存在于本扩展构建（抽样 {vs_rows} 行·校验跳过·如实记录）")
 
     os.makedirs(a.out, exist_ok=True)
     result = {
@@ -134,13 +166,16 @@ def main():
         "import_rows_per_sec": round(a.points / import_sec, 1),
         "table_size_pretty": size_pretty, "table_size_bytes": size_bytes,
         "raw_estimate_bytes": raw_est, "compression_ratio_ref": round(raw_est / size_bytes, 2) if size_bytes else None,
-        "pcpoint_expr": expr, "spatial_predicate": opred,
+        "pcpoint_expr": expr, "index_ddl": index_ddl,
+        "spatial_predicate": (f"{opred[0]} {opred[1]}" if opred else None),
         "query_lat_p50_ms": round(p50, 2) if p50 is not None else None,
         "query_lat_p95_ms": round(p95, 2) if p95 is not None else None,
         "query_iters": a.iters if opred else 0,
         "validate_sample_rows": vs_rows, "validate_invalid": invalid,
+        "validate_available": has_validate,
         "bbox": a.bbox, "seed": a.seed,
         "note": "SYNTHETIC 合成点·仅容量/机制/基线验证·不替代真实数据(C-3)与生产性能；延迟含网络往返",
+        "context": "192.168.10.200 局域网工作站替代、非云目标环境（docs/41 §十一-G/H）",
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
     path = os.path.join(a.out, "e3_pointcloud_baseline.json")
