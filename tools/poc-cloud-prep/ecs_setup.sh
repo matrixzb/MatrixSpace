@@ -2,6 +2,7 @@
 # ecs_setup.sh — 云 ECS（Ubuntu/Debian 优先）一键装 PostgreSQL + PostGIS + pgpointcloud + Python 依赖
 # 用法：在 ECS 上以 root/sudo 执行：bash ecs_setup.sh
 # 口径：apt 包优先；pgpointcloud 无 apt 包时源码 PGXS 兜底编译；装完做扩展启用与版本冒烟。
+# 包名兼容（2026-12-21 .200 Ubuntu 26.04 实测）：postgis-3 / pointcloud / plpython3-18 命名口径。
 set -u
 log() { echo "[ecs-setup $(date +%H:%M:%S)] $*"; }
 
@@ -13,10 +14,19 @@ if command -v apt-get >/dev/null 2>&1; then
   PG_VER=$(apt-cache policy postgresql 2>/dev/null | awk '/Candidate:/{print $2}' | cut -d. -f1)
   PG_VER=${PG_VER:-16}
   log "PostgreSQL 候选版本: ${PG_VER}"
+  # postgis 包名兼容：postgresql-XX-postgis（旧）/ postgresql-XX-postgis-3（Ubuntu 24.04+/26.04）
   apt-get install -y postgresql postgresql-contrib "postgresql-${PG_VER}-postgis" \
-      python3-pip python3-dev build-essential git >/dev/null 2>&1 || log "⚠️ 主包装配部分失败，继续尝试 pgpointcloud"
-  # pgpointcloud：apt 包存在则装，不存在转源码
-  if apt-get install -y "postgresql-${PG_VER}-pgpointcloud" >/dev/null 2>&1; then
+      python3-pip python3-dev build-essential git >/dev/null 2>&1 \
+    || apt-get install -y postgresql postgresql-contrib "postgresql-${PG_VER}-postgis-3" \
+      python3-pip python3-dev build-essential git >/dev/null 2>&1 \
+    || log "⚠️ 主包装配部分失败，继续尝试 pgpointcloud"
+  # plpython3u（E-3 依赖）：包名兼容 postgresql-XX-plpython3 / postgresql-plpython3-XX（Ubuntu 26.04）
+  apt-get install -y "postgresql-${PG_VER}-plpython3" >/dev/null 2>&1 \
+    || apt-get install -y "postgresql-plpython3-${PG_VER}" >/dev/null 2>&1 \
+    || log "⚠️ plpython3 包未找到（E-3 需 plpython3u 时请人工加装）"
+  # pgpointcloud：apt 包存在则装（包名兼容 -pgpointcloud / -pointcloud），不存在转源码
+  if apt-get install -y "postgresql-${PG_VER}-pgpointcloud" >/dev/null 2>&1 \
+     || apt-get install -y "postgresql-${PG_VER}-pointcloud" >/dev/null 2>&1; then
     log "pgpointcloud 经 apt 安装成功"
     PC_VIA="apt"
   else
