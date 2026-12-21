@@ -1,0 +1,37 @@
+# lan200_env.sh.example — 局域网替代环境变量约定模板（192.168.1.200 · docs/41 §十一-G）
+# 用法：cp lan200_env.sh.example lan200_env.sh && 填入真实值 && source lan200_env.sh
+# 口径：192.168.1.200 为**局域网工作站替代、非云目标环境**——报告措辞必须标注此约束。
+#       拆分决策（docs/41 §十一-G）：A-3 上 .200（有条件达标）；A-4 留云（.200 不达标）。
+#       若负责人后续确认口径仅「构建机」（意图 A），本文件 A-3 部分作废、云租赁口径（§十一-F）不受影响。
+# 注意：lan200_env.sh 含凭据，**不入库**（.gitignore 已排除 .env*；本文件亦请自行确保不提交）
+
+# ===== .200 工作站 / PostgreSQL（A-3 局域网替代角色）=====
+# .200 SSH 用户为 wingzb（非 root；ecs_setup.sh 内 sudo 段需该用户具备 sudo 权限）
+export ECS_HOST="wingzb@192.168.1.200"
+export PGHOST="192.168.1.200"
+export PGPORT="5432"
+export PGDATABASE="matrixspace_poc"
+export PGUSER="poc"
+export PGPASSWORD="<本地信任/密码·建议防火墙限源至办公网段>"
+
+# ===== 部署约束（.200 实测·2026-12-21）=====
+# ① 8080 已被「Halogen Console」占用——后续布任何 Web 服务须避开 8080；
+# ② 双有线口 NO-CARRIER（网线未插）、仅 WiFi 在服——A-3 点云基线（数据库角色）不受影响，
+#    但凡涉内网带宽口径的测试（E-2/E-4 类）不得以 .200 WiFi 充数（A-4 不达标根因之一）；
+# ③ 评估时点内存 used 64G / available 58G——**执行 A-3 前先停其他应用释放内存**（负责人已确认此前提），
+#    并以 `free -g` 实测复核 available 后再开测；
+# ④ 磁盘 984G 仅 196G 空闲——A-3 数据盘用量须先 `df -h` 预估，超限即停（盘清理只出扫描报告、不动手）。
+
+# ===== OSS（A-4 · 留云，.200 不承接）=====
+# A-4 评估不达标（196G 空闲装不下 200GB bucket + 100GB 级 tiles；WiFi 口径不满足内网 ≥1Gbps）。
+# 仍按 §十一-F 云租赁下单；资源到位后填入（与 ECS 同地域、内网 -internal endpoint）：
+export OSS_ENDPOINT="https://oss-cn-<region>-internal.aliyuncs.com"
+export OSS_BUCKET="matrixspace-poc-<ts>"
+export OSS_REGION="cn-<region>"
+export OSS_ACCESS_KEY_ID="<RAM 子账号·仅授本 bucket 读写>"
+export OSS_SECRET_ACCESS_KEY="<RAM 子账号 secret>"
+
+# ===== 补测参数 =====
+export E3_POINTS="<Ⅲ级体量画像确认值·C-3·到位前留空>"   # e3_pointcloud_baseline.py --points
+#   .200 口径追加约束：C-3 未确认前先以**小体量 --points 探针**实测单点成本，再外推Ⅲ级体量（防臆测）；
+#   报告 JSON 须含口径标注「局域网工作站替代、非云目标环境」。
