@@ -1,0 +1,25 @@
+[08:30:02] ===== T-2 P1 调优宿主帧率增益复测 =====
+[08:30:02] 变体=p1（P1：SSE=16+skipLOD）  档位=class3  窗口=60s  输出=/home/wingzb/WorkBuddy/spaces/2026_12_16_12-49-21/MatrixSpace/tools/poc-loadtest/results-e1-class3-fps-p1-20261221-083002
+[08:30:02] ⚠️ 请保持 Firefox 窗口前台可见、勿切换窗口/最小化（后台 RAF 停摆会污染帧率）
+[08:30:02]   date: 2026-12-21T08:30:02.462273
+[08:30:02]   variant: p1  url: http://127.0.0.1:8090/?tileset=class3&p1=1
+[08:30:02]   host: wingzb-OMEN-by-HP-Laptop-15-dh0xxx  Linux-7.0.0-48-generic-x86_64-with-glibc2.43
+[08:30:02]   python: 3.14.4
+[08:30:02]   gpu: NVIDIA GeForce RTX 2080 with Max-Q Design, 580.196.07, 927 MiB, 8192 MiB
+[08:30:02]   firefox(tarball): Mozilla Firefox 161.0
+[08:30:02]   geckodriver: /home/wingzb/poc-tools/geckodriver-ff161
+[08:30:02] 脚手架在服确认 OK
+[08:30:05] Firefox 会话已建立: 8c703053-3fa…
+[08:30:05] 已打开 http://127.0.0.1:8090/?tileset=class3&p1=1，等待就绪（最长 300s，class3 流式加载较慢）…
+[08:30:07] 就绪（等待 2s）
+[08:30:17] 探针: camReady=True depth1SSE=21.95 depth1GE=1000 threshold=16 tilesetSkipLOD=True p1Opts={'maximumScreenSpaceError': 16, 'skipLevelOfDetail': True, 'resolutionScale': 1}
+[08:30:17] P1 开关断言通过（p1Opts.skipLevelOfDetail=true 且 tileset 实际生效）
+[08:30:17] 采集前 b3dm=225 / 资源总数=250
+[08:30:17] POCMetrics 采集开始，60s 后停止——期间请保持本窗口前台
+[08:31:17] ===== 采集完成 =====
+[08:31:17] fps_avg=115  frames=6903  visible_sec=60  hidden_sec=0  vis_changes=0
+[08:31:17] b3dm: 采集前 225 → 采集后 225（窗口内增量 0）
+[08:31:17] 数据有效性: 可见性诊断通过（hidden≈0/无切换）
+[08:31:17] 对照基线：T-1 默认参数 fps_avg=112.5（docs/39 §6.11·同环境同协议）——增益 = 本轮 fps_avg − 112.5（判读留项目负责人，AI 不代判）
+[08:31:17] 产出目录: /home/wingzb/WorkBuddy/spaces/2026_12_16_12-49-21/MatrixSpace/tools/poc-loadtest/results-e1-class3-fps-p1-20261221-083002
+[08:31:17] 请将整个目录回传（或就地留档），判读与落账决策留项目负责人。
