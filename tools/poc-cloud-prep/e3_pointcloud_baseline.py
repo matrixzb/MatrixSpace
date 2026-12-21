@@ -129,7 +129,8 @@ def main():
     size_pretty, size_bytes = cur.fetchone()
     raw_est = a.points * 24  # 3×float8 未压缩参考上界
     opred = probe_predicate(cur)
-    print(f"[e3] 空间谓词: {opred or '（未探测到·查询基线跳过）'}  表占用: {size_pretty}")
+    pred_desc = f"{opred[0]} {opred[1]}" if opred else "（未探测到·查询基线跳过）"
+    print(f"[e3] 空间谓词: {pred_desc}  表占用: {size_pretty}")
 
     query_lat = []
     if opred:
