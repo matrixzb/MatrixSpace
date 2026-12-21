@@ -1,0 +1,23 @@
+# cloud_env.sh.example — 云租赁到位后环境变量约定模板
+# 用法：cp cloud_env.sh.example cloud_env.sh && 填入真实值 && source cloud_env.sh
+# 注意：cloud_env.sh 含凭据，**不入库**（.gitignore 已排除 .env*；本文件亦请自行确保不提交）
+
+# ===== ECS / PostgreSQL（A-3）=====
+export ECS_HOST="root@<ECS 公网或内网 IP>"
+export PGHOST="<ECS 内网 IP 或 127.0.0.1>"
+export PGPORT="5432"
+export PGDATABASE="matrixspace_poc"
+export PGUSER="poc"
+export PGPASSWORD="<本地信任/密码·云内网建议安全组限源>"
+
+# ===== OSS（A-4）=====
+# 内网 endpoint（-internal 后缀）= ECS↔OSS 内网流量免费口径；公网 endpoint 仅本地调试用
+export OSS_ENDPOINT="https://oss-cn-<region>-internal.aliyuncs.com"
+export OSS_BUCKET="matrixspace-poc-<ts>"
+export OSS_REGION="cn-<region>"
+export OSS_ACCESS_KEY_ID="<RAM 子账号·仅授本 bucket 读写>"
+export OSS_SECRET_ACCESS_KEY="<RAM 子账号 secret>"
+
+# ===== 补测参数 =====
+export E3_POINTS="<Ⅲ级体量画像确认值·C-3·到位前留空>"   # e3_pointcloud_baseline.py --points
+export E2_GB="100"                                      # e2_tiles_stream_bench.py --gb
