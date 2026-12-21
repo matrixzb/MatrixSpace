@@ -36,7 +36,16 @@
 3. b3dm 对象数 > 0 且 tileset.json 可被 JSON 解析；
 4. 全过程留痕（命令 + 输出 + 产物目录）回传，留痕规范见 docs/41 §十一-E-4。
 
-## 三、一键核验清单
+## 三、一键脚本（构建前准备 + 构建后核验）
+
+### 3.1 构建角色准备（构建前跑）
+
+```bash
+bash prep_build_env.sh [--src <改造件源码目录>] [--deps <deps-stage/usr 目录>] [--no-build]
+```
+检查项：工具链（git/rustc/cargo/cmake ≥3.20/g++/make/python3，cargo 缺失时 rustup 兜底）→ 改造件源码与 deps-stage 到位（lib_3dtile.a / libufbx.a / include/）→ **build.rs 绝对路径硬编码检查**（不存在即提示路径适配，README §1.2-2）→ rsync 传输提示 → 可选 `cargo build --release` 与 `_3dtile` 产物核验。仅做「准备 + 构建」，不产生实测数据；**沙箱内跑必报构建 FAIL（seccomp 拦 cargo 解包），属预期**——构建只能在常规环境（含 192.168.1.200 工作站，docs/41 §十一-G）人工执行。
+
+### 3.2 构建后核验（构建完跑）
 
 ```bash
 bash verify_b1_b2.sh [--tileset <tileset.json>] [--tiles-dir <点云产出目录>]
