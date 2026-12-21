@@ -1,0 +1,1 @@
+(()=>{window.__RAF_ON__=true;window.__RAF_N__=0;window.__RAF_T0__=performance.now();(function tick(){if(!window.__RAF_ON__)return;window.__RAF_N__++;requestAnimationFrame(tick);})();return 'RAF-START'})()
