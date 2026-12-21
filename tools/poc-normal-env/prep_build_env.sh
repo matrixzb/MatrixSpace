@@ -1,7 +1,7 @@
 #!/bin/bash
 # prep_build_env.sh — B-1（3dtiles CLI）构建角色准备：前置检查 → 路径适配提示 → cargo build 交接 → 产物核验
 # 用法：bash prep_build_env.sh [--src <改造件源码目录>] [--deps <deps-stage/usr 目录>] [--no-build]
-# 目标环境：项目组常规环境 / 192.168.1.200 工作站（Ubuntu 26.04 实测口径，docs/41 §十一-G）
+# 目标环境：项目组常规环境 / 192.168.10.200 工作站（Ubuntu 26.04 实测口径·2026-12-21 网段迁移，docs/41 §十一-G/H）
 # 口径：只做「准备 + 构建 + 产物核验」，不产生实测数据；FAIL 项如实回传，勿重试硬跑。
 # 注意：AI 沙箱内核层 seccomp 拦 cargo .crate 解包（不可绕过）——本脚本在沙箱内跑必报
 #       cargo 构建 FAIL（"failed to set mtime"），属预期行为；构建只能在常规环境人工执行。
@@ -82,9 +82,9 @@ if [ -n "${SRC:-}" ] && [ -f "$SRC/build.rs" ]; then
 fi
 
 echo "===== 3. 改造件获取提示（尚未到位时）====="
-echo "  改造件在项目宿主（192.168.1.69）时，整目录 rsync 传输："
-echo "    rsync -a wingzb@192.168.1.69:/home/wingzb/poc-tools/build/3dtiles-src/ <本机目录>/"
-echo "    rsync -a wingzb@192.168.1.69:/home/wingzb/poc-tools/deps-stage/ <本机目录>/deps-stage/"
+echo "  改造件在项目宿主（192.168.10.12）时，整目录 rsync 传输："
+echo "    rsync -a wingzb@192.168.10.12:/home/wingzb/poc-tools/build/3dtiles-src/ <本机目录>/"
+echo "    rsync -a wingzb@192.168.10.12:/home/wingzb/poc-tools/deps-stage/ <本机目录>/deps-stage/"
 echo "  宿主存档丢失时：deps-stage 按 docs/39 §六.4 清单重下载重建；build.rs 改造口径=去除 vcpkg 依赖、"
 echo "  直链 deps-stage 预构建库、移除 cmake/pkg-config build-deps（改造件头部注释载明）。"
 
