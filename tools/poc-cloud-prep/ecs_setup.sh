@@ -1,6 +1,8 @@
 #!/bin/bash
 # ecs_setup.sh — 云 ECS（Ubuntu/Debian 优先）一键装 PostgreSQL + PostGIS + pgpointcloud + Python 依赖
 # 用法：在 ECS 上以 root/sudo 执行：bash ecs_setup.sh
+# 前置（2026-12-24 口令轮换）：export POC_DB_PASSWORD=<poc 角色口令>——口令不在本脚本硬编码；
+#   口令值存放于项目工作区私有文件（不入本仓库），由负责人/执行方运行时注入。
 # 口径：apt 包优先；pgpointcloud 无 apt 包时源码 PGXS 兜底编译；装完做扩展启用与版本冒烟。
 # 包名兼容（2026-12-21 .200 Ubuntu 26.04 实测）：postgis-3 / pointcloud / plpython3-18 命名口径。
 set -u
@@ -50,8 +52,9 @@ pip3 install --quiet psycopg2-binary boto3 2>/dev/null && log "psycopg2-binary /
 systemctl enable postgresql >/dev/null 2>&1
 systemctl restart postgresql >/dev/null 2>&1 || service postgresql restart >/dev/null 2>&1
 sleep 2
+: "${POC_DB_PASSWORD:?poc 角色口令未注入：export POC_DB_PASSWORD=<口令> 后再执行（2026-12-24 轮换·禁止硬编码口令）}"
 sudo -u postgres psql -tc "SELECT 1 FROM pg_roles WHERE rolname='poc'" | grep -q 1 \
-  || sudo -u postgres psql -c "CREATE ROLE poc LOGIN PASSWORD 'poc'" >/dev/null 2>&1
+  || sudo -u postgres psql -c "CREATE ROLE poc LOGIN PASSWORD '$POC_DB_PASSWORD'" >/dev/null 2>&1
 sudo -u postgres psql -tc "SELECT 1 FROM pg_database WHERE datname='matrixspace_poc'" | grep -q 1 \
   || sudo -u postgres psql -c "CREATE DATABASE matrixspace_poc OWNER poc" >/dev/null 2>&1
 
