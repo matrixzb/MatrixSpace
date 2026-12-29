@@ -51,3 +51,4 @@ python3 build_dashboard.py # 生成/更新 index.html
 | 日期 | 位置 | 手改内容 | 原因与复核要点 |
 |---|---|---|---|
 | 2026-12-29 | `wbs.json` 任务 3.7.1 `deps` | 区间写法「3.1~3.6」→ 10 个任务 ID 显式列表（3.1.1/3.1.2/3.2.1/3.2.2/3.2.3/3.3.1/3.3.2/3.4.1/3.5.1/3.6.1） | 审查通道 C-5 m-1 案 A 裁决：`gen_wbs.py` 的 `parse_deps()` 不能解析区间写法，显式列表保证看板依赖关系正确。**复核要点**：重跑 `gen_wbs.py` 后确认 3.7.1 的 `deps` 仍为显式 10 项（`deps_raw` 保留源表「3.1~3.6」原样）。同登记见 `wbs.json` `meta.manual_edits_register`。 |
+| 2026-12-30 | `wbs.json` 新增 `wp_names` 4.8 条目 + 任务 4.8.1~4.8.7（phase=P4·status=todo） | 新增工作包「4.8 Q11 点云路线精炼（P4）」及 7 项任务（A 全表负载测试/路线 C 精炼/int32 饱和预检/路线 B 增量更新实测/Cesium 集成冒烟/16 级并发根因/vsicurl 复评），total_tasks 98→105 | 依据=审查方 Q11 路线拍板（2026-12-29 23:42）P4 精炼 7 项全接受·优先级由 WorkBuddy 按 wbs.json 排期（拍板授权）。**复核要点**：重跑 `gen_wbs.py` 会丢失 wp_names 4.8 条目与 7 项任务（源 WBS 文档无此包），再生成后必须逐项补回并恢复 total_tasks=105。同登记见 `wbs.json` `meta.manual_edits_register`。 |
